@@ -5,7 +5,7 @@ import mariadb from 'mariadb';
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 env.config({
-   path: path.join(__dirname,`../../.env.${NODE_ENV}`)
+   path: path.join(__dirname,`../.env.${NODE_ENV}`)
 });
 
 const pool = mariadb.createPool({   
