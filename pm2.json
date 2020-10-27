@@ -1,0 +1,20 @@
+{
+   "apps": [
+       {
+           "name": "blaster-core",
+           "id": "blaster-core",
+           "script": "./dist/app.js",
+           "args": "",
+           "exec_mode":"fork",
+           "instances" : "1",
+           "error_file": "./logs/err.log",
+           "out_file": "./logs/out.log",
+           "pid_file": "./logs/blaster-core.pid",
+           "log_date_format" : "YYYY-MM-DD HH:mm Z",
+           "autorestart": true,
+           "env": {
+               "NODE_ENV": "production"
+           }
+       }
+   ]
+}
