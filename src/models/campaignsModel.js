@@ -6,14 +6,22 @@ class CampaignModel {
 
    addCampaign = async (data) => {
       try {
-         const query = `INSERT INTO campaigns (name, userId, blacklistId, startDate, endDate, typeDB, town, status, tps, sweeps, ringTime, callDuration, anum, dateCreated) VALUES
-         ('${data.name}', ${data.userId}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.town}',
-         '${data.status}', ${data.tps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.anum}', NOW())`;
+         await utils.logger('info', 'campaignsController', 'createCampaign', 'Agregando campaña');
+         const query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, dateCreated) VALUES
+         ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
+         '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', NOW())`;
          
          let conn = await blasterDB.getConnection();
          let result = await conn.query(query);
          
          conn.end();
+
+         if(result.insertId > 0 ) {
+            await utils.logger('success', 'campaignsController', 'createCampaign', 'Campaña agregada correctamente');
+         } else {
+            await utils.logger('error', 'campaignsController', 'createCampaign', 'La campaña no fue agregada');
+         }
+
          return result.insertId > 0 ? result.insertId : 0;
 
       } catch (error) {
@@ -24,7 +32,7 @@ class CampaignModel {
 
    getCampaigns = async (user, startDate, endDate) => {
       try {
-         const query = `SELECT * FROM campaigns WHERE userId = ${user} AND dateCreated BETWEEN '${startDate}' AND '${endDate}'`;
+         const query = `SELECT * FROM campaigns WHERE idUser = ${user} AND dateCreated BETWEEN '${startDate}' AND '${endDate}'`;
          const conn =   await blasterDB.getConnection();
          const result = await conn.query(query);
 
@@ -40,10 +48,10 @@ class CampaignModel {
       try {
          const query = `
             UPDATE campaigns SET 
-            name = ?, town = ?, status = ?, tps = ?, sweeps = ?, ringTime = ?, callDuration = ?, anum = ?, startDate = ?,  endDate = ?, blacklistId = ?, updatedByUser = ?, dateUpdated = NOW()
+            name = ?, city = ?, status = ?, tps = ?, sweeps = ?, ringTime = ?, callDuration = ?, anum = ?, startDate = ?,  endDate = ?, blacklistId = ?, updatedByUser = ?, typecContact = ?, dateUpdated = NOW()
             WHERE idCampaign = ${data.idCampaign}`;
          const conn = await blasterDB.getConnection();
-         const result = await conn.query(query, [data.name, data.town,data.status, data.tps, data.sweeps, data.ringTime, data.callDuration, data.anum, data.startDate, data.endDate, data.blacklistId, data.userUpdate]);
+         const result = await conn.query(query, [data.name, data.city,data.status, data.tps, data.sweeps, data.ringTime, data.callDuration, data.anum, data.startDate, data.endDate, data.blacklistId, data.typeContact, data.userUpdate]);
          
          conn.end();
          return result;

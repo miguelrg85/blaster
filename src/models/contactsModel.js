@@ -3,28 +3,41 @@ import telefoniaDB   from '../config/telefoniaDB';
 import utils         from '../utils/utils';
 
 class ContactsModel {
-   generateDatabase = async (data) => {
+   generateDatabase = async (campaign, data) => {
       try {
+         await utils.logger('info', 'campaignsController', 'createCampaign', 'Agegando contactos a la campaña');
+         let result;
+         const conn = await telefoniaDB.getConnection();
          
-         const conn =      await telefoniaDB.getConnection();
-         let query =       await this.generateQuery(data);
-         const truncate =  await this.truncateTable('contacts');
-         const result =    await conn.query(query);
+         do {
 
-         if(result.length == data.count)
-            await 
-         conn.end();
+            let query = await this.generateQuery(campaign, data);
+            await conn.query('START TRANSACTION');
+            result = await conn.query(query);
+
+            if(result.affectedRows == data.count) {
+               await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
+               await conn.query('COMMIT');
+               conn.end();
+
+               return true;
+            } else {
+               await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
+               await conn.query('ROLLBACK');
+            }
+
+         } while (result.affectedRows != data.count);
          
-         return result;
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'generateDatabase', error)
          throw `Error al generar la base ${error}`;
       }
    }
 
-   generateQuery = async (data) => {
+   generateQuery = async (campaign, data) => {
       try {
-         let { idCampaign, idUser, towns, city, type, count, digitExit } = data;
+         let { idUser, towns, city, typeContact, count } = data;
+         
          if(towns && towns.length > 0 ) {
             towns = towns.map( item => '"' + item + '"' );
             return `INSERT INTO Blaster.contacts (
@@ -38,12 +51,12 @@ class ContactsModel {
                city, 
                type)
             SELECT
-               ${idCampaign} AS idCampaign,
+               ${campaign} AS idCampaign,
                ${idUser} AS idUser,
                uuidV4(4) as uuid, 
                'waiting' AS status, 
                ctelefono,
-               ${digitExit} AS digitExit,   
+               5 AS digitExit,   
                cdelmpio AS town,
                CASE WHEN centidad IS NULL THEN " " ELSE centidad END AS city,
                ctipo_direccion AS type
@@ -51,7 +64,7 @@ class ContactsModel {
             JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM ${city})) AS id) AS x
             WHERE 1=1
                AND t.nid_registro >= x.id
-               AND ctipo_direccion = ${type}
+               AND ctipo_direccion = ${typeContact}
                AND cdelmpio IN (${towns})
             ORDER BY RAND()
             LIMIT ${count}`;
@@ -67,12 +80,12 @@ class ContactsModel {
                city, 
                type)
             SELECT
-               ${idCampaign} AS idCampaign,
+               ${campaign} AS idCampaign,
                ${idUser} AS idUser,
                uuidV4(4) AS uuid, 
                'waiting' AS status, 
                ctelefono,
-               ${digitExit} AS digitExit,   
+               5 AS digitExit,   
                cdelmpio AS town,
                CASE WHEN centidad IS NULL THEN " " ELSE centidad END AS city,
                ctipo_direccion AS type
@@ -80,7 +93,7 @@ class ContactsModel {
             JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM ${city})) AS id) AS x
             WHERE 1=1
                AND t.nid_registro >= x.id
-               AND ctipo_direccion = ${type}
+               AND ctipo_direccion = ${typeContact}
             ORDER BY RAND()
             LIMIT ${count}`;
          }
@@ -89,23 +102,6 @@ class ContactsModel {
          throw error;
       }
    }
-
-   truncateTable = async (table) => {
-      try {
-         let query = `TRUNCATE TABLE ${table}`
-         console.log(query);
-         const conn =   await blasterDB.getConnection();
-         const result = await conn.query(query);
-
-         console.log(result);
-         conn.end();
-
-         return true;
-      } catch (error) {
-         utils.logger('error', 'contactsModel', 'truncateTable', error);
-         throw error;
-      }
-   } 
 }
 
 export default new ContactsModel();

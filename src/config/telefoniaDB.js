@@ -14,7 +14,8 @@ const pool = mariadb.createPool({
    password:   process.env.TELEFONIA_PASS,
    port:       process.env.TELEFONIA_PORT,
    database:   process.env.TELEFONIA_DB,
-   dateStrings: true
+   dateStrings: true,
+   multipleStatements: true
 });
 
 export default pool;
