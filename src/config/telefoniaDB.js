@@ -1,11 +1,12 @@
 import env     from 'dotenv';
-import path    from 'path';
+import fs      from 'fs';
 import mariadb from 'mariadb';
+import path    from 'path';
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 env.config({
-   path: path.join(__dirname,`../../.env.${NODE_ENV}`)
+   path: `./.env.${NODE_ENV}`
 });
 
 const pool = mariadb.createPool({   
