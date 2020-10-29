@@ -7,19 +7,19 @@ class UtilsClass {
    logger = async (type, file, method, message) => {
       switch (type) {
          case 'error':
-            console.error(colors.brightRed(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method.toUpperCase()} ::: ${message}`));
+            console.error(colors.brightRed(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method} ::: ${message}`));
             return
          break;
          case 'warning':
-            console.warn(colors.brightYellow(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method.toUpperCase()} ::: ${message}`));
+            console.warn(colors.brightYellow(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method} ::: ${message}`));
             return
          break;
          case 'info':
-            console.info(colors.brightCyan(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method.toUpperCase()} ::: ${message}`));
+            console.info(colors.brightCyan(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method} ::: ${message}`));
             return
             break;
          case 'success':
-            console.info(colors.brightGreen(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method.toUpperCase()} ::: ${message}`));
+            console.info(colors.brightGreen(`[${moment().format('YYYY-MM-DD HH:mm:ss')}]  (${type}) -- ${file} -> ${method} ::: ${message}`));
             return
          break;
          default:
