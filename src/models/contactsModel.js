@@ -135,7 +135,7 @@ class ContactsModel {
          const result = await conn.query(query);
          conn.end();
          
-         if(result.insertId > 0) {
+         if(result.affectedRows > 0) {
             await utils.logger('success', 'contactsModel', 'answers', `Contactos actualizado correctamente`);
             return true;
          } else {
