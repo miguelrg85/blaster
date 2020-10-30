@@ -38,7 +38,7 @@ class ContactsModel {
       try {
          await utils.logger('info', 'contactsModel', 'populateAnswers', 'Llenando la talba answers con los uuid de la tabla contacts');
          
-         const query = `INSERT INTO answers SELECT idCampaign, uuid FROM contacts WHERE idCampaign = ${idCampaign} `;
+         const query = `INSERT INTO (idCampaign, uuid) answers SELECT idCampaign, uuid FROM contacts WHERE idCampaign = ${idCampaign} `;
          const conn     = await blasterDB.getConnection();
          const result   = await conn.query(query);
          conn.end();
