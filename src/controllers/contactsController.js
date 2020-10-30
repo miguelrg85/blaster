@@ -15,6 +15,15 @@ class ContactsController {
          res.status(500).send(error);
       }
    }
+
+   updateCallStatus = async (req, res) => {
+      try {
+         const result = await contactsModel.updateCallStatus(req.body);
+         return result;
+      } catch (error) {
+         
+      }
+   } 
 };
 
 export default new ContactsController();

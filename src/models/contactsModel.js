@@ -5,7 +5,7 @@ import utils         from '../utils/utils';
 class ContactsModel {
    generateDatabase = async (campaign, data) => {
       try {
-         await utils.logger('info', 'campaignsController', 'createCampaign', 'Agegando contactos a la campaña');
+         await utils.logger('info', 'contactsModel', 'generateDatabase', 'Agegando contactos a la campaña');
          let result;
          const conn = await telefoniaDB.getConnection();
          
@@ -102,6 +102,31 @@ class ContactsModel {
          throw error;
       }
    }
+
+   updateCallStatus = async (question) => {
+      try {
+         await utils.logger('info', 'contactsModel', 'answers', 'Seteando resultados de la llamada');
+         console.log(question);
+         // console.log(uuid);
+         // console.log(number);
+         const conn = await telefoniaDB.getConnection();
+         // const result = await conn.query(query);
+         conn.end();
+
+         if(result.affectedRow > 0) {
+            await utils.logger('success', 'contactsModel', 'answers', `Contactos actualizado correctamente`);
+            return true;
+         } else {
+            await utils.logger('error', 'contactsModel', 'answers', `Error: no se pudo actualizar el registro ${uuid} ::: ${number} ::: ${question}`);
+            return false;
+         }
+         
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'answers', error)
+         throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      }
+   }
+
 }
 
 export default new ContactsModel();
