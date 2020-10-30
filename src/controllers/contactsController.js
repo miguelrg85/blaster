@@ -18,10 +18,11 @@ class ContactsController {
 
    updateCallStatus = async (req, res) => {
       try {
-         const result = await contactsModel.updateCallStatus(req.body);
-         return result;
+         const {question, answer, uuid, number} = req.body;
+         const result = await contactsModel.updateCallStatus(question, answer, uuid, number);
+         res.send(result);
       } catch (error) {
-         
+         res.status(500).send(false);
       }
    } 
 };

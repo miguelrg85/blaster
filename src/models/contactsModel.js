@@ -103,17 +103,16 @@ class ContactsModel {
       }
    }
 
-   updateCallStatus = async (question) => {
+   updateCallStatus = async (question, answer, uuid, number) => {
       try {
          await utils.logger('info', 'contactsModel', 'answers', 'Seteando resultados de la llamada');
-         console.log(question);
-         // console.log(uuid);
-         // console.log(number);
-         const conn = await telefoniaDB.getConnection();
-         // const result = await conn.query(query);
+         console.log(question, ' ', answer, ' ', uuid, ' '.number);
+         const query = `INSERT INTO answers (uuid, question${question}) VALUES ('${uuid}', '${answer}') `;
+         const conn = await blasterDB.getConnection();
+         const result = await conn.query(query);
          conn.end();
-
-         if(result.affectedRow > 0) {
+         
+         if(result.insertId > 0) {
             await utils.logger('success', 'contactsModel', 'answers', `Contactos actualizado correctamente`);
             return true;
          } else {
