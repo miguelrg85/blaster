@@ -130,7 +130,7 @@ class ContactsModel {
       try {
          await utils.logger('info', 'contactsModel', 'answers', 'Seteando resultados de la llamada');
          console.log(question, ' ', answer, ' ', uuid, ' '.number);
-         const query = `UPDATE answers SET question${question} = '${answer}' WHERE uuid = ${uuid} `;
+         const query = `UPDATE answers SET question${question} = '${answer}' WHERE uuid = '${uuid}' `;
          const conn = await blasterDB.getConnection();
          const result = await conn.query(query);
          conn.end();
