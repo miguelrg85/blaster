@@ -34,6 +34,29 @@ class ContactsModel {
       }
    }
 
+   populateAnswers = async (idCampaign) => {
+      try {
+         await utils.logger('info', 'contactsModel', 'populateAnswers', 'Llenando la talba answers con los uuid de la tabla contacts');
+         
+         const query = `INSERT INTO answers SELECT idCampaign, uuid FROM contacts WHERE idCampaign = ${idCampaign} `;
+         const conn     = await blasterDB.getConnection();
+         const result   = await conn.query(query);
+         conn.end();
+         
+         if(result.insertId > 0) {
+            await utils.logger('success', 'contactsModel', 'answers', `Respuestas insertadas correctamente`);
+            return true;
+         } else {
+            await utils.logger('error', 'contactsModel', 'answers', `Error: No se pudo insertar las respuestas desde la tabla de contacts`);
+            return false;
+         }
+         
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'answers', error)
+         throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      }
+   }
+
    generateQuery = async (campaign, data) => {
       try {
          let { idUser, towns, city, typeContact, count } = data;
