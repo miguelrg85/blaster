@@ -1,4 +1,5 @@
 import contactsModel from '../models/contactsModel';
+import utils         from '../utils/utils';
 
 class ContactsController {
    constructor() {}
@@ -24,7 +25,39 @@ class ContactsController {
       } catch (error) {
          res.status(500).send(false);
       }
-   } 
+   }
+   
+   appendContacts = async ( req, res ) => {
+      try {
+         utils.logger('warning', 'contactsController', 'appendContacts', `Obtener y agregar contactos y respuestas a la campaña ${idCampaign}`);
+      const idCampaign = req.body.idCampaign;
+   ;
+      const records = await contactsModel.getNewContacts(idCampaign, req.body); 
+         console.log(records);
+      if( records ) {
+         utils.logger('info', 'contactsController', 'appendContacts', `Contactos obtenidos correctamente para la campaña ${idCampaign}`);
+         const insertrows = await contactsModel.appendContacts(idCampaign, records);
+         utils.logger('success', 'contactsController', 'appendContacts', `Contactos insertados correctamente en la campaña ${idCampaign}`);
+         const answers = await contactsModel.appendAnswers(idCampaign);
+         
+         if( answers ) {
+            utils.logger('info', 'contactsController', 'appendContacts', `Respuestas agregadas a la campaña ${idCampaign}`);
+            res.send({success: true, message: 'Proceso de creación de campaña finalizado', data : [{insertedId: idCampaign}]});
+         } else {
+            utils.logger('info', 'contactsController', 'appendContacts', `No se pudieron agregar las respuestas a la campaña ${idCampaign}`);
+            res.status(500).send({success: false, message: 'No se ha agregado la campaña', data : []})
+         }
+
+      } else {
+         utils.logger('info', 'contactsController', 'appendContacts', `No se pudieron agregar los contactos a la campaña ${idCampaign}`);
+         res.status(500).send({success: false, message: 'No se ha agregado la campaña', data : []})
+      }        
+
+      } catch (error) {
+         
+         res.status(500).send(error);
+      }
+   }
 };
 
 export default new ContactsController();
