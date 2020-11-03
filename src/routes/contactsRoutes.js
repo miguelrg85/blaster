@@ -1,13 +1,15 @@
-import express from 'express';
-import contactsController from '../controllers/contactsController';
+import express             from 'express';
+
+import authMiddleware      from '../middlewares/authMiddleware';
+import contactsController  from '../controllers/contactsController';
 
 const route = express.Router();
 
 class ContactsRoutes {
    constructor() {
-      route.post(`/`, contactsController.populateDatabase);
-      route.post(`/append`, contactsController.appendContacts);
-      route.post(`/answers`, contactsController.updateCallStatus);
+      route.post(`/`,         authMiddleware.ensureAuth, contactsController.populateDatabase);
+      route.post(`/append`,   authMiddleware.ensureAuth, contactsController.appendContacts);
+      route.post(`/answers`,  authMiddleware.ensureAuth, contactsController.updateCallStatus);
 
       return route;
    }

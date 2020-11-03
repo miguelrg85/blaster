@@ -1,17 +1,18 @@
 import express from 'express';
+
+import authMiddleware      from '../middlewares/authMiddleware';
 import campaignsController from '../controllers/campaignsController';
 
 const route = express.Router();
 
 class CampaignRoutes {
    constructor() {
-      route.post(`/`, campaignsController.createCampaign);
-      route.put(`/`, campaignsController.updateCampaign);
-      route.get(`/:user/:startDate/:endDate`, campaignsController.getCampaigns);
+      route.post(`/`,   authMiddleware.ensureAuth, campaignsController.createCampaign);
+      route.put(`/`,    authMiddleware.ensureAuth, campaignsController.updateCampaign);
+      route.get(`/:user/:startDate/:endDate`,   authMiddleware.ensureAuth, campaignsController.getCampaigns);
 
       return route;
    }
-   
 }
 
 export default new CampaignRoutes();

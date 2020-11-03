@@ -1,4 +1,6 @@
 import express             from 'express';
+
+import authMiddleware      from '../middlewares/authMiddleware';
 import blasterController   from '../controllers/blasterController';
 
 const route = express.Router();
@@ -6,9 +8,9 @@ const route = express.Router();
 class BlasterRoutes {
    constructor() {
       
-      route.get('/blacklists/:idUser', blasterController.getBlacklists);
-      route.get('/cids/:idUser',       blasterController.getCids);
-      route.get('/contexts/:idUser',   blasterController.getAsteriskContexts);
+      route.get('/blacklists/:idUser', authMiddleware.ensureAuth, blasterController.getBlacklists);
+      route.get('/cids/:idUser',       authMiddleware.ensureAuth, blasterController.getCids);
+      route.get('/contexts/:idUser',   authMiddleware.ensureAuth, blasterController.getAsteriskContexts);
 
       return route;
    }

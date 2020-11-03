@@ -1,7 +1,9 @@
 import express          from 'express';
 import blasterRoutes    from './blasterRoutes';
-import contactsRoutes   from './contactsRoutes';
 import campaignsRoutes  from './campaignsRoutes';
+import contactsRoutes   from './contactsRoutes';
+import loginRoutes      from './loginRoutes';
+import usersRoutes      from './usersRoutes';
 
 const router = express.Router();
 
@@ -11,8 +13,10 @@ class AllRoutes {
       const prefix = `/api/v1`;
 
       router.use(`${prefix}/blaster`,     blasterRoutes);
-      router.use(`${prefix}/contacts`,    contactsRoutes);
       router.use(`${prefix}/campaigns`,   campaignsRoutes);
+      router.use(`${prefix}/contacts`,    contactsRoutes);
+      router.use(`${prefix}/login`,       loginRoutes);
+      router.use(`${prefix}/users`,       usersRoutes);
       
       return router;
    }

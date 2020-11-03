@@ -1,0 +1,26 @@
+import db      from '../config/blasterDB';
+import utils   from '../utils/utils';
+
+class LoginModel {
+   constructor() {}
+
+   login = async (username, password) => {
+      try {
+         const query = `SELECT idUser, rol, username, password FROM users WHERE status = 1 AND username = '${username}'`;
+
+         const conn = await db.getConnection();
+         const user = await conn.query(query);
+
+         const validPassword = await utils.comparePassword(password, user[0].password);
+         if( validPassword )
+            return {username: user[0].username, rol: user[0].rol, idUser: user[0].idUser};
+         else
+            return false;
+      } catch (error) {
+         await utils.logger('error', 'loginModel', 'login', error);
+         throw 'Error: no se puede hacer login';
+      }
+   }
+}
+
+export default new LoginModel();
