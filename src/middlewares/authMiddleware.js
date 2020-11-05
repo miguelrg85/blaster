@@ -9,7 +9,6 @@ env.config({
    path: path.join(__dirname, `../../.env.${NODE_ENV}`)
 });
 
-console.log(process.env.KEY);
 class AuthMiddleware {
    constructor() {}
 

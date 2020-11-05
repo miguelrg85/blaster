@@ -6,14 +6,22 @@ class LoginModel {
 
    login = async (username, password) => {
       try {
-         const query = `SELECT idUser, rol, username, password FROM users WHERE status = 1 AND username = '${username}'`;
+         const query = `SELECT idUser, rol, username, password, name, lastname, email FROM users WHERE status = 1 AND username = '${username}'`;
 
          const conn = await db.getConnection();
          const user = await conn.query(query);
-
+         conn.end();
          const validPassword = await utils.comparePassword(password, user[0].password);
+
          if( validPassword )
-            return {username: user[0].username, rol: user[0].rol, idUser: user[0].idUser};
+            return {
+               username: user[0].username, 
+               rol: user[0].rol, 
+               idUser: user[0].idUser, 
+               name: user[0].name, 
+               lastname: user[0].lastname, 
+               email: user[0].email
+            };
          else
             return false;
       } catch (error) {

@@ -40,11 +40,9 @@ class UtilsClass {
       }
    }
 
-   decrypt = async (password) => {
+   decrypt = async (hash) => {
       try {
-         let bytes = CryptoJS.AES.decrypt(password, process.env.HASH);
-         let plaintext = bytes.toString(CryptoJS.enc.Utf8);
-         return plaintext.toString(CryptoJS.enc.Utf8);
+         return CryptoJS.AES.decrypt(hash, process.env.KEY).toString(CryptoJS.enc.Utf8);
       } catch (error) {
          this.logger('error', 'utils', 'decrypt', error)
          throw `Error al desencriptar la contraseña`;
@@ -54,9 +52,7 @@ class UtilsClass {
    encrypt = async (password) => {
       try {
          const saltRounds = 10;
-         const passwordEncrypted = bcrypt.hashSync(password, saltRounds);
-         
-         return passwordEncrypted;
+         return bcrypt.hashSync(password, saltRounds);
       } catch (error) {
          this.logger('error', 'utils', 'encrypt', error)
          throw `Error al encriptar la contraseña`;
