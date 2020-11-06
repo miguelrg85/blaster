@@ -70,11 +70,7 @@ class UtilsClass {
 
    generateToken = async (data) => {
       try {
-        const token = await jwt.sign(
-            {},
-           process.env.KEY, 
-           { expiresIn: '8h' }
-         );
+         const token = await jwt.sign({ exp: moment().add('8', 'hours').unix()}, process.env.KEY);
          return token;
       } catch (error) {
          this.logger('error', 'utils', 'decrypt', error);

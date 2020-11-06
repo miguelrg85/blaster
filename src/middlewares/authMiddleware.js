@@ -1,5 +1,6 @@
-import jwt     from 'jsonwebtoken';
 import env     from 'dotenv';
+import jwt     from 'jsonwebtoken';
+import moment  from 'moment';
 import path    from 'path';
 import utils   from '../utils/utils';
 
@@ -21,8 +22,7 @@ class AuthMiddleware {
 
          let token = req.headers.authorization.replace(/['"]+/g, '');
 
-
-         let payload = jwt.decode(token, secret);
+         let payload = jwt.verify(token.split(' ')[1], process.env.KEY);
          
          if (payload.exp <= moment().unix()) {
             await utils.logger('', 'authMiddleware', 'ensureAuth', 'El token ha expirado');
