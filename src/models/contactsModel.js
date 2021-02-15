@@ -9,25 +9,48 @@ class ContactsModel {
          let result;
          const conn = await telefoniaDB.getConnection();
          
-         do {
-
-            let query = await this.generateQuery(campaign, data);
-            await conn.query('START TRANSACTION');
-            result = await conn.query(query);
-
-            if(result.affectedRows == data.count) {
-               await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
-               await conn.query('COMMIT');
-               conn.end();
-
-               return true;
-            } else {
-               await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
-               await conn.query('ROLLBACK');
+         if(data.city === 'nacional') {
+            const tables = await this.getStatesTables();
+            for await (const table of tables) {
+               data.city = table;
+               do {
+                  utils.logger('info', 'contactsModel', 'generateDatabase (Nacional)', `Insertando contactos de la tabla ${data.city}`);
+                  let query = await this.generateQueryNational(campaign, data);
+                  await conn.query('START TRANSACTION');
+                  result = await conn.query(query);
+      
+                  if(result.affectedRows == data.count) {
+                     await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
+                     await conn.query('COMMIT');
+                  } else {
+                     await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
+                     await conn.query('ROLLBACK');
+                  }
+                  
+               } while (result.affectedRows != data.count);
             }
+            conn.end()
+            return true;
+         } else {
+            do {
+   
+               let query = await this.generateQuery(campaign, data);
+               await conn.query('START TRANSACTION');
+               result = await conn.query(query);
+   
+               if(result.affectedRows == data.count) {
+                  await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
+                  await conn.query('COMMIT');
+                  conn.end();
+   
+                  return true;
+               } else {
+                  await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
+                  await conn.query('ROLLBACK');
+               }
+            } while (result.affectedRows != data.count);
+         }
 
-         } while (result.affectedRows != data.count);
-         
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'generateDatabase', error)
          throw `Error al generar la base ${error}`;
@@ -173,6 +196,65 @@ class ContactsModel {
       }
    }
 
+   generateQueryNational = async (campaign, data, addContacts) => {
+      try {
+         let { idUser, city, typeContact, count } = data;
+
+         if( addContacts ) {
+            return `
+            SELECT
+               ${campaign} AS idCampaign,
+               ${idUser} AS idUser,
+               uuidV4(4) AS uuid, 
+               'waiting' AS status, 
+               ctelefono,
+               5 AS digitExit,   
+               cdelmpio AS town,
+               CASE WHEN centidad IS NULL THEN " " ELSE centidad END AS city,
+               ctipo_direccion AS type
+            FROM telefonica_bb.${city} AS t
+            JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM telefonica_bb.${city})) AS id) AS x
+            WHERE 1=1
+               AND t.nid_registro >= x.id
+               AND ctipo_direccion = ${typeContact}
+               AND ctelefono NOT IN (SELECT number FROM Blaster.contacts WHERE idCampaign = ${campaign})
+            ORDER BY RAND()
+            LIMIT ${count}`;  
+         } else {
+            return `INSERT INTO Blaster.nacional (
+               idCampaign, 
+               idUser, 
+               uuid,
+               status,
+               number,
+               digitExit,
+               town, 
+               city, 
+               type)
+            SELECT
+               ${campaign} AS idCampaign,
+               ${idUser} AS idUser,
+               uuidV4(4) AS uuid, 
+               'waiting' AS status, 
+               ctelefono,
+               5 AS digitExit,   
+               cdelmpio AS town,
+               CASE WHEN centidad IS NULL THEN " " ELSE centidad END AS city,
+               ctipo_direccion AS type
+            FROM telefonica_bb.${city} AS t
+            JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM ${city})) AS id) AS x
+            WHERE 1=1
+               AND t.nid_registro >= x.id
+               AND ctipo_direccion = ${typeContact}
+            ORDER BY RAND()
+            LIMIT ${count}`;
+         }
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'generateQuery', error)
+         throw error;
+      }
+   }
+
    updateCallStatus = async (question, answer, uuid, number) => {
       try {
          await utils.logger('info', 'contactsModel', 'updateCallStatus', 'Seteando resultados de la llamada');
@@ -203,27 +285,58 @@ class ContactsModel {
          let counter = 1;
          const conn = await telefoniaDB.getConnection();
          
-         do {
-            let query = await this.generateQuery(campaign, data, true);
-            await utils.logger('info', 'contactsModel', 'getNewContacts', `Buscando nuevos registros`);
-            await conn.query('START TRANSACTION');
-            result = await conn.query(query);
-            delete result.meta;
-            
-            if(result.length == data.count) {
-               await utils.logger('success', 'contactsModel', 'getNewContacts', `Registros obtenidos correctamente`);
-               await conn.query('COMMIT');
-               conn.end();
-
-               return result;
-            } else {
-               await utils.logger('warning', 'contactsModel', 'getNewContacts', `Intento No. ${counter} \nError: diferencia de registros \nOBTENIDOS: ${result.length}\nREQUERIDOS: ${data.count}`);
-               await conn.query('ROLLBACK');
+         // Si es nacional entra en el siguiente bloque y hace una insercicón por cada estado
+         if( data.city = 'nacional' ) {
+            const tables = await this.getStatesTables();
+            for await (table of tables) {
+               data.city = table;
+               do {
+                  await utils.logger('info', 'contactsModel', 'getNewContacts --> Nacional', `Genrando nuevos contactos para ${data.city}`)
+                  let query = await this.generateQuery(campaign, data, true);
+                  await utils.logger('info', 'contactsModel', 'getNewContacts', `Buscando nuevos registros`);
+                  await conn.query('START TRANSACTION');
+                  result = await conn.query(query);
+                  delete result.meta;
+                  
+                  if(result.length == data.count) {
+                     await utils.logger('success', 'contactsModel', 'getNewContacts', `Registros obtenidos correctamente`);
+                     await conn.query('COMMIT');
+                     conn.end();
+      
+                     return result;
+                  } else {
+                     await utils.logger('warning', 'contactsModel', 'getNewContacts', `Intento No. ${counter} \nError: diferencia de registros \nOBTENIDOS: ${result.length}\nREQUERIDOS: ${data.count}`);
+                     await conn.query('ROLLBACK');
+                  }
+                  if( counter == 10 )
+                     return false;
+                  counter++;
+               } while (result.affectedRows != data.count);
             }
-            if( counter == 10 )
-               return false;
-            counter++;
-         } while (result.affectedRows != data.count);
+         } else {
+            // Si el blaster es solo por un estado entonces solo hace un recorrido
+            do {
+               let query = await this.generateQuery(campaign, data, true);
+               await utils.logger('info', 'contactsModel', 'getNewContacts', `Buscando nuevos registros`);
+               await conn.query('START TRANSACTION');
+               result = await conn.query(query);
+               delete result.meta;
+               
+               if(result.length == data.count) {
+                  await utils.logger('success', 'contactsModel', 'getNewContacts', `Registros obtenidos correctamente`);
+                  await conn.query('COMMIT');
+                  conn.end();
+   
+                  return result;
+               } else {
+                  await utils.logger('warning', 'contactsModel', 'getNewContacts', `Intento No. ${counter} \nError: diferencia de registros \nOBTENIDOS: ${result.length}\nREQUERIDOS: ${data.count}`);
+                  await conn.query('ROLLBACK');
+               }
+               if( counter == 10 )
+                  return false;
+               counter++;
+            } while (result.affectedRows != data.count);
+         }
          
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'appendContacts', error)
@@ -276,6 +389,48 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'appendAnswers', error)
          throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      }
+   }
+
+   getStatesTables = async () => {
+      try {
+         return new Array(
+            'tbl_aguascalientes',
+            'tbl_california',
+            'tbl_california_sur',
+            'tbl_campeche',
+            'tbl_chiapas',
+            'tbl_chihuahua',
+            'tbl_ciudad_de_mexico',
+            'tbl_coahuila',
+            'tbl_colima',
+            'tbl_durango',
+            'tbl_edo_mex',
+            'tbl_guanajuato',
+            'tbl_guerrero',
+            'tbl_hidalgo',
+            'tbl_jalisco',
+            'tbl_michoacan',
+            'tbl_morelos',
+            'tbl_nayarit',
+            'tbl_nuevo_leon',
+            'tbl_oaxaca',
+            'tbl_puebla',
+            'tbl_queretaro',
+            'tbl_quintana_roo',
+            'tbl_san_luis_potosi',
+            'tbl_sinaloa',
+            'tbl_sonora',
+            'tbl_tabasco',
+            'tbl_tamaulipas',
+            'tbl_tlaxcala',
+            'tbl_veracruz',
+            'tbl_yucatan',
+            'tbl_zacatecas'
+         )
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'getStatesTables', error)
+         throw `Error al retornar las tablas de cada estado`;
       }
    }
 }

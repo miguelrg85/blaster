@@ -1,7 +1,6 @@
 import campaignsModel   from '../models/campaignsModel';
 import contactsModel    from '../models/contactsModel';
 import utils            from '../utils/utils';
-import contactsController from './contactsController';
 
 class CampaignController {
    constructor() {}

@@ -10,7 +10,7 @@ class CampaignModel {
          console.log(data);
          const query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
          ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
-         '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}' NOW())`;
+         '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
          
          let conn = await blasterDB.getConnection();
          let result = await conn.query(query);

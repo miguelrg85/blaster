@@ -18,8 +18,7 @@ class BlasterController {
    getAsteriskContexts = async (req, res) => {
       try {
          const contexts = await blasterModel.getAsteriskContexts(req.params.idUser);
-         if( contexts.length > 1 )
-            contexts.pop();
+
          res.send(contexts)
       } catch (error) {
          res.status(500).send(`No se puede obtener los contexts`)

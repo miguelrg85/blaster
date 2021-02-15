@@ -6,7 +6,6 @@ class ContactsController {
 
    populateDatabase = async ( req, res ) => {
       try {
-
          const result = await contactsModel.generateDatabase(req.body);         
          
          res.send(result);

@@ -16,9 +16,10 @@ const server = http.createServer(app);
    app.set('port', process.env.PORT);
 
    let port = app.get('port');
-      server.listen(port, () => {
+   server.listen(port, () => {
       utils.logger('success', 'app', 'listen', `Server listening on port ${port}`);
       console.log(`ENVIRONMENT = ${NODE_ENV}`)
    });
+   server.setTimeout(300000)
 
 export default server;
