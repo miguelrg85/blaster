@@ -9,7 +9,7 @@ class ContactsRoutes {
    constructor() {
       route.post(`/`,         authMiddleware.ensureAuth, contactsController.populateDatabase);
       route.post(`/append`,   authMiddleware.ensureAuth, contactsController.appendContacts);
-      route.post(`/answers`,  authMiddleware.ensureAuth, contactsController.updateCallStatus);
+      route.post(`/answers`,  contactsController.updateCallStatus);
 
       return route;
    }
