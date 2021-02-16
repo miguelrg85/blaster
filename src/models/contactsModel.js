@@ -7,33 +7,10 @@ class ContactsModel {
       try {
          await utils.logger('info', 'contactsModel', 'generateDatabase', 'Agegando contactos a la campaña');
          let result;
-         const conn = await telefoniaDB.getConnection();
          
-         if(data.city === 'nacional') {
-            const tables = await this.getStatesTables();
-            for await (const table of tables) {
-               data.city = table;
-               do {
-                  utils.logger('info', 'contactsModel', 'generateDatabase (Nacional)', `Insertando contactos de la tabla ${data.city}`);
-                  let query = await this.generateQueryNational(campaign, data);
-                  await conn.query('START TRANSACTION');
-                  result = await conn.query(query);
-      
-                  if(result.affectedRows == data.count) {
-                     await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
-                     await conn.query('COMMIT');
-                  } else {
-                     await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
-                     await conn.query('ROLLBACK');
-                  }
-                  
-               } while (result.affectedRows != data.count);
-            }
-            conn.end()
-            return true;
-         } else {
+         if(data.city !== 'nacional') {
+            const conn = await telefoniaDB.getConnection();
             do {
-   
                let query = await this.generateQuery(campaign, data);
                await conn.query('START TRANSACTION');
                result = await conn.query(query);
@@ -49,11 +26,52 @@ class ContactsModel {
                   await conn.query('ROLLBACK');
                }
             } while (result.affectedRows != data.count);
+         } else {
+            const nationalDatabase = await this.generateNationalDatabase(campaign, data);
+            return nationalDatabase;
          }
 
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'generateDatabase', error)
          throw `Error al generar la base ${error}`;
+      }
+   }
+
+   generateNationalDatabase = async (campaign, data) => {
+      try {
+         let result;
+         const conn = await telefoniaDB.getConnection();
+         const tables = await this.getStatesTables();
+         for await (const table of tables) {
+            data.city = table;
+            do {
+               utils.logger('info', 'contactsModel', 'generateDatabase (Nacional)', `Insertando contactos de la tabla ${data.city}`);
+               let query = await this.generateQueryNational(campaign, data);
+               await conn.query('START TRANSACTION');
+               result = await conn.query(query);
+   
+               if(result.affectedRows == data.count) {
+                  await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
+                  await conn.query('COMMIT');
+               } else {
+                  await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
+                  await conn.query('ROLLBACK');
+               }
+               
+            } while (result.affectedRows != data.count);
+         }
+
+         await utils.logger('info', 'contactsModel', 'generateNationalDatabase', `Inicia copiado de la tabla nacional a la tabla de contactos`);
+         const copyContacts = await this.copyNationalToContacts(campaign, data.count);
+         conn.end()
+
+         if( copyContacts )
+            return true;
+         else
+            return false;
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'generateNationalDatabase', error)
+         throw `Error al generar los contactos para la base de datos nacional`;
       }
    }
 
@@ -397,41 +415,67 @@ class ContactsModel {
          return new Array(
             'tbl_aguascalientes',
             'tbl_california',
-            'tbl_california_sur',
-            'tbl_campeche',
-            'tbl_chiapas',
-            'tbl_chihuahua',
-            'tbl_ciudad_de_mexico',
-            'tbl_coahuila',
-            'tbl_colima',
-            'tbl_durango',
-            'tbl_edo_mex',
-            'tbl_guanajuato',
-            'tbl_guerrero',
-            'tbl_hidalgo',
-            'tbl_jalisco',
-            'tbl_michoacan',
-            'tbl_morelos',
-            'tbl_nayarit',
-            'tbl_nuevo_leon',
-            'tbl_oaxaca',
-            'tbl_puebla',
-            'tbl_queretaro',
-            'tbl_quintana_roo',
-            'tbl_san_luis_potosi',
-            'tbl_sinaloa',
-            'tbl_sonora',
-            'tbl_tabasco',
-            'tbl_tamaulipas',
-            'tbl_tlaxcala',
-            'tbl_veracruz',
-            'tbl_yucatan',
-            'tbl_zacatecas'
+            // 'tbl_california_sur',
+            // 'tbl_campeche',
+            // 'tbl_chiapas',
+            // 'tbl_chihuahua',
+            // 'tbl_ciudad_de_mexico',
+            // 'tbl_coahuila',
+            // 'tbl_colima',
+            // 'tbl_durango',
+            // 'tbl_edo_mex',
+            // 'tbl_guanajuato',
+            // 'tbl_guerrero',
+            // 'tbl_hidalgo',
+            // 'tbl_jalisco',
+            // 'tbl_michoacan',
+            // 'tbl_morelos',
+            // 'tbl_nayarit',
+            // 'tbl_nuevo_leon',
+            // 'tbl_oaxaca',
+            // 'tbl_puebla',
+            // 'tbl_queretaro',
+            // 'tbl_quintana_roo',
+            // 'tbl_san_luis_potosi',
+            // 'tbl_sinaloa',
+            // 'tbl_sonora',
+            // 'tbl_tabasco',
+            // 'tbl_tamaulipas',
+            // 'tbl_tlaxcala',
+            // 'tbl_veracruz',
+            // 'tbl_yucatan',
+            // 'tbl_zacatecas'
          )
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'getStatesTables', error)
          throw `Error al retornar las tablas de cada estado`;
       }
+   }
+
+   copyNationalToContacts = async (campaign, count) => {
+      try {
+         const query = `
+            INSERT INTO contacts (idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, uniqueid, filename, comodin, town, city, type, dialed) 
+            SELECT idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, uniqueid, filename, comodin, town, city, type, dialed 
+            FROM nacional 
+            WHERE idCampaign = ${campaign}
+            ORDER BY RAND()`;
+
+         const conn =   await blasterDB.getConnection();
+         const result = await conn.query(query);
+
+         if( result.affectedRows == (count * 2) ) 
+            await utils.logger('success', 'contactsModel', 'copyNationalToContacts', `Se copiaron ${result.affectedRows} registros de la tabla nacional hacia la tabla de contactos`);
+         else
+            await utils.logger('warning', 'contactsModel', 'copyNationalToContacts', `Se copiaron ${result.affectedRows} registros de un total de ${count * 32} de la tabla nacional hacia la tabla de contactos`);
+         
+         conn.end();
+
+         return result.affectedRows;
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'copyNationalToContacts', error)
+         throw `Error al insertar los registros en la base de contactos`;
+      } 
    }
 }
 
