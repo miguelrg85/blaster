@@ -28,10 +28,10 @@ class ContactsController {
    
    appendContacts = async ( req, res ) => {
       try {
+         const idCampaign = req.body.idCampaign;
          utils.logger('warning', 'contactsController', 'appendContacts', `Obtener y agregar contactos y respuestas a la campaña ${idCampaign}`);
-      const idCampaign = req.body.idCampaign;
-   ;
-      const records = await contactsModel.getNewContacts(idCampaign, req.body); 
+         const records = await contactsModel.getNewContacts(idCampaign, req.body); 
+         
          console.log(records);
       if( records ) {
          utils.logger('info', 'contactsController', 'appendContacts', `Contactos obtenidos correctamente para la campaña ${idCampaign}`);

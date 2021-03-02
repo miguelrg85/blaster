@@ -304,7 +304,7 @@ class ContactsModel {
          const conn = await telefoniaDB.getConnection();
          
          // Si es nacional entra en el siguiente bloque y hace una insercicón por cada estado
-         if( data.city = 'nacional' ) {
+         if( data.city == 'nacional' ) {
             const tables = await this.getStatesTables();
             for await (table of tables) {
                data.city = table;
