@@ -18,8 +18,8 @@ let server = null;
 if( NODE_ENV == 'production' ) {
    server = https.createServer(app);
 
-   const privateKey = fs.readFileSync(path.resolve(__dirname, './gii360.com.key'), 'utf8');
-   const certificate = fs.readFileSync(path.resolve(__dirname, './gii360.com.cert'), 'utf8');
+   const privateKey = fs.readFileSync(path.resolve(__dirname, './gii360.com.mx.key'), 'utf8');
+   const certificate = fs.readFileSync(path.resolve(__dirname, './gii360.com.mx.cert'), 'utf8');
    const credentials = { key: privateKey, cert: certificate };
 
    app.set('port', process.env.PORT);
