@@ -14,14 +14,13 @@ env.config({
 
 const server = http.createServer(app);
 
-   app.set('port', process.env.PORT);
+app.set('port', process.env.PORT);
 
-   server.listen(app.get('port'), () => {
-      utils.logger('success', 'app', 'listen', `Server listening on port ${app.get('port')}`);
-      console.log(`ENVIRONMENT = ${NODE_ENV}`)
-   });
+server.listen(app.get('port'), () => {
+   utils.logger('success', 'app', 'listen', `Server listening on port ${app.get('port')}`);
+   console.log(`ENVIRONMENT = ${NODE_ENV}`)
+});
 
-   server.setTimeout(15 * 60 * 1000)
-}
+server.setTimeout(15 * 60 * 1000)
 
 export default server;
