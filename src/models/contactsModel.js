@@ -123,7 +123,7 @@ class ContactsModel {
                   AND t.nid_registro >= x.id
                   AND ctipo_direccion = ${typeContact}
                   AND cdelmpio IN (${towns})
-                  AND ctelefono NOT IN (SELECT number FROM Blaster.contacts WHERE idCampaign = ${campaign})
+                  AND ctelefono NOT IN (SELECT number FROM blaster.contacts WHERE idCampaign = ${campaign})
                ORDER BY RAND()
                LIMIT ${count}`;
             } else {
@@ -143,7 +143,7 @@ class ContactsModel {
                WHERE 1=1
                   AND t.nid_registro >= x.id
                   AND ctipo_direccion = ${typeContact}
-                  AND ctelefono NOT IN (SELECT number FROM Blaster.contacts WHERE idCampaign = ${campaign})
+                  AND ctelefono NOT IN (SELECT number FROM blaster.contacts WHERE idCampaign = ${campaign})
                ORDER BY RAND()
                LIMIT ${count}`;
             }
@@ -152,7 +152,7 @@ class ContactsModel {
 
          if(towns && towns.length > 0 ) {
             towns = towns.map( item => '"' + item + '"' );
-            return `INSERT INTO Blaster.contacts (
+            return `INSERT INTO blaster.contacts (
                idCampaign, 
                idUser, 
                uuid,
@@ -181,7 +181,7 @@ class ContactsModel {
             ORDER BY RAND()
             LIMIT ${count}`;
          } else {
-            return `INSERT INTO Blaster.contacts (
+            return `INSERT INTO blaster.contacts (
                idCampaign, 
                idUser, 
                uuid,
@@ -236,7 +236,7 @@ class ContactsModel {
             WHERE 1=1
                AND t.nid_registro >= x.id
                AND ctipo_direccion = ${typeContact}
-               AND ctelefono NOT IN (SELECT number FROM Blaster.contacts WHERE idCampaign = ${campaign})
+               AND ctelefono NOT IN (SELECT number FROM blaster.contacts WHERE idCampaign = ${campaign})
             ORDER BY RAND()
             LIMIT ${count}`;  
          } else {
@@ -370,7 +370,7 @@ class ContactsModel {
          const conn     = await blasterDB.getConnection();
          for(let i in contacts) {
    
-            let query = `INSERT INTO Blaster.contacts ( idCampaign, idUser, uuid, status, number, digitExit, town, city, type)
+            let query = `INSERT INTO blaster.contacts ( idCampaign, idUser, uuid, status, number, digitExit, town, city, type)
             VALUES (${contacts[i].idCampaign}, ${contacts[i].idUser}, '${contacts[i].uuid}', '${contacts[i].status}', '${contacts[i].ctelefono}', '${contacts[i].digitExit}', '${contacts[i].town}',  '${contacts[i].city}',  '${contacts[i].type}')`;
             
             let result = await conn.query(query);
