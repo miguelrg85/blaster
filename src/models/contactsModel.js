@@ -101,6 +101,7 @@ class ContactsModel {
    generateQuery = async (campaign, data, addContacts) => {
       try {
          let { idUser, towns, city, typeContact, count } = data;
+         console.log(`Generando query para la tabla ${city}`);
 
          if( addContacts ) {
             if(towns && towns.length > 0 ) {
