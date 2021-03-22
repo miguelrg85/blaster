@@ -27,7 +27,7 @@ if( NODE_ENV == 'production' ) {
    server = https.createServer(credentials, app);
    
    server.listen(app.get('port'), () => {
-      utils.logger('success', 'app', 'listen', `Server listening on port ${port}`);
+      utils.logger('success', 'app', 'listen', `Server listening on port ${app.get('port')}`);
       console.log(`ENVIRONMENT = ${NODE_ENV}`);
    });
 } else {
@@ -36,7 +36,7 @@ if( NODE_ENV == 'production' ) {
 
    let port = app.get('port');
    server.listen(port, () => {
-      utils.logger('success', 'app', 'listen', `Server listening on port ${port}`);
+      utils.logger('success', 'app', 'listen', `Server listening on port ${app.get('port')}`);
       console.log(`ENVIRONMENT = ${NODE_ENV}`)
    });
    server.setTimeout(15 * 60 * 1000)
