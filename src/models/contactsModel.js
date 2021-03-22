@@ -110,7 +110,7 @@ class ContactsModel {
                SELECT
                   ${campaign} AS idCampaign,
                   ${idUser} AS idUser,
-                  uuidV4(4) as uuid, 
+                  UUID() as uuid, 
                   'waiting' AS status, 
                   ctelefono,
                   5 AS digitExit,   
@@ -131,7 +131,7 @@ class ContactsModel {
                SELECT
                   ${campaign} AS idCampaign,
                   ${idUser} AS idUser,
-                  uuidV4(4) AS uuid, 
+                  UUID() AS uuid, 
                   'waiting' AS status, 
                   ctelefono,
                   5 AS digitExit,   
@@ -165,7 +165,7 @@ class ContactsModel {
             SELECT
                ${campaign} AS idCampaign,
                ${idUser} AS idUser,
-               uuidV4(4) as uuid, 
+               UUID() as uuid, 
                'waiting' AS status, 
                ctelefono,
                5 AS digitExit,   
@@ -194,7 +194,7 @@ class ContactsModel {
             SELECT
                ${campaign} AS idCampaign,
                ${idUser} AS idUser,
-               uuidV4(4) AS uuid, 
+               UUID() AS uuid, 
                'waiting' AS status, 
                ctelefono,
                5 AS digitExit,   
@@ -224,7 +224,7 @@ class ContactsModel {
             SELECT
                ${campaign} AS idCampaign,
                ${idUser} AS idUser,
-               uuidV4(4) AS uuid, 
+               UUID() AS uuid, 
                'waiting' AS status, 
                ctelefono,
                5 AS digitExit,   
@@ -253,7 +253,7 @@ class ContactsModel {
             SELECT
                ${campaign} AS idCampaign,
                ${idUser} AS idUser,
-               uuidV4(4) AS uuid, 
+               UUID() AS uuid, 
                'waiting' AS status, 
                ctelefono,
                5 AS digitExit,   
