@@ -10,9 +10,21 @@ env.config({
    path: path.join(__dirname, `../.env.${NODE_ENV}`)
 });
 
-
-const server = http.createServer(app);
-
+if( NODE_ENV = production ) {
+   const privateKey = fs.readFileSync(path.resolve(__dirname, './gii360.com.key'), 'utf8');
+   const certificate = fs.readFileSync(path.resolve(__dirname, './gii360.com.cert'), 'utf8');
+   const credentials = { key: privateKey, cert: certificate };
+   app.set('port', process.env.PORT);
+   
+   server = https.createServer(credentials, app);
+   
+   server.listen(app.get('port'), () => {
+      utils.logger('success', 'app', 'listen', `Server listening on port ${port}`);
+      console.log(`ENVIRONMENT = ${NODE_ENV}`);
+   });
+} else {
+   const server = http.createServer(app);
+   
    app.set('port', process.env.PORT);
 
    let port = app.get('port');
@@ -21,5 +33,6 @@ const server = http.createServer(app);
       console.log(`ENVIRONMENT = ${NODE_ENV}`)
    });
    server.setTimeout(15 * 60 * 1000)
+}
 
 export default server;
