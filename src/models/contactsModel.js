@@ -277,7 +277,7 @@ class ContactsModel {
    updateCallStatus = async (question, answer, uuid, number) => {
       try {
          await utils.logger('info', 'contactsModel', 'updateCallStatus', 'Seteando resultados de la llamada');
-         console.log(question, ' ', answer, ' ', uuid, ' '.number);
+         console.log(question, ' ', answer, ' ', uuid, ' ',number);
          const query = `UPDATE answers SET question${question} = '${answer}' WHERE uuid = '${uuid}' `;
          const conn = await blasterDB.getConnection();
          const result = await conn.query(query);
