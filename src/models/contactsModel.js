@@ -240,7 +240,7 @@ class ContactsModel {
             ORDER BY RAND()
             LIMIT ${count}`;  
          } else {
-            return `INSERT INTO Blaster.nacional (
+            return `INSERT INTO blaster.nacional (
                idCampaign, 
                idUser, 
                uuid,
