@@ -7,19 +7,28 @@ class CampaignController {
 
    createCampaign = async (req, res) => {
       try {
+         let summary = new Object();
          let contacts;
+         let nameCampaign = req.body.city;
          let idCampaign = await campaignsModel.addCampaign(req.body);
-         
+
+         if( nameCampaign !== 'nacional' ) {
+            nameCampaign = nameCampaign.substring(4);
+            summary.city = nameCampaign.charAt(0).toUpperCase() + nameCampaign.slice(1);
+         }
+
          if( idCampaign > 0 ) {
+            summary.idCampaign = idCampaign;
             utils.logger('info', 'campaignsController', 'createCampaign', `Camapaña ${idCampaign} agregada correctmente`);
             contacts = await contactsModel.generateDatabase(idCampaign, req.body); 
          }
          if( contacts ) {
+            summary.totalRecords = contacts;
             utils.logger('info', 'campaignsController', 'createCampaign', `Contactos agregados correctamente a la campaña ${idCampaign}`);
             const answers = await contactsModel.populateAnswers(idCampaign);
             if( answers ) {
                utils.logger('info', 'campaignsController', 'createCampaign', `Respuestas agregadas a la campaña ${idCampaign}`);
-               res.send({success: true, message: 'Proceso de creación de campaña finalizado', data : [{insertedId: idCampaign}]});
+               res.send({success: true, message: 'Proceso de creación de campaña finalizado', data : summary});
             } else {
                utils.logger('info', 'campaignsController', 'createCampaign', `No se pudieron agregar las respuestas a la campaña ${idCampaign}`);
                res.status(500).send({success: false, message: 'No se ha agregado la campaña', data : []})
@@ -30,6 +39,7 @@ class CampaignController {
          }
 
       } catch (error) {
+         console.log(error);
         res.status(500).send(error);
       }
    }

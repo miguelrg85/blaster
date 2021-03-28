@@ -14,13 +14,13 @@ class ContactsModel {
                let query = await this.generateQuery(campaign, data);
                await conn.query('START TRANSACTION');
                result = await conn.query(query);
-   
+
                if(result.affectedRows == data.count) {
                   await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
                   await conn.query('COMMIT');
                   conn.end();
    
-                  return true;
+                  return result.affectedRows;
                } else {
                   await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
                   await conn.query('ROLLBACK');
@@ -33,7 +33,7 @@ class ContactsModel {
 
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'generateDatabase', error)
-         throw `Error al generar la base ${error}`;
+         throw error;
       }
    }
 
@@ -359,7 +359,7 @@ class ContactsModel {
          
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'appendContacts', error)
-         throw `Error al generar la base ${error}`;
+         throw error;
       }
    }
 
