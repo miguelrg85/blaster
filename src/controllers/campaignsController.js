@@ -46,12 +46,19 @@ class CampaignController {
 
    getCampaigns = async (req, res) => {
       try {
-         const {user, startDate, endDate} = req.params;
+         const {user} = req.params;
+         let campaigns = new Array();
+         let rows = await campaignsModel.getEfectiveByCampaign();
 
-         let result = await campaignsModel.getCampaigns(user, startDate, endDate);
-
-         if( result.length > 0 ) {
-            res.send({success: true, message: '', data : result});
+         if( rows.length > 0 ) {
+            for (const i in rows) {            
+               if( typeof rows[i].idCampaign !== 'undefined' ) {                  
+                  console.log(rows[i].idCampaign);
+                  let campaign = await campaignsModel.getCampaigns(user, rows[i].idCampaign, rows[i].effective);
+                  campaigns.push(campaign);
+               }
+            }
+            res.send({success: true, message: '', data : campaigns});
          } else {
             res.status(500).send({success: false, message: 'No se pueden obtener las campañas', data : []})
          }

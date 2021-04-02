@@ -7,9 +7,9 @@ const route = express.Router();
 
 class CampaignRoutes {
    constructor() {
-      route.post(`/`,   authMiddleware.ensureAuth, campaignsController.createCampaign);
-      route.put(`/`,    authMiddleware.ensureAuth, campaignsController.updateCampaign);
-      route.get(`/:user/:startDate/:endDate`,   authMiddleware.ensureAuth, campaignsController.getCampaigns);
+      route.post(`/`,      authMiddleware.ensureAuth, campaignsController.createCampaign);
+      route.put(`/`,       authMiddleware.ensureAuth, campaignsController.updateCampaign);
+      route.get(`/:user`,  authMiddleware.ensureAuth, campaignsController.getCampaigns);
 
       return route;
    }

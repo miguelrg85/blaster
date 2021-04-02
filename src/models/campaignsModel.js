@@ -31,16 +31,40 @@ class CampaignModel {
       }
    }
 
-   getCampaigns = async (user, startDate, endDate) => {
+   getCampaigns = async (user, campaign, effective) => {
       try {
-         const query = `SELECT * FROM campaigns WHERE idUser = ${user} AND dateCreated BETWEEN '${startDate}' AND '${endDate}'`;
+         const query = `SELECT 
+         idCampaign,
+         name,
+         startDate,
+         endDate,
+         typeDB,
+         typeContact,
+         city,
+         status,
+         cps,
+         sweeps,
+         ringTime,
+         callDuration,
+         asteriskContext,
+         count,
+         anum,
+         goal,
+         effective,
+         dateCreated,
+         dateUpdated,
+         updatedByUser,
+         (SELECT COUNT(question${effective}) AS count FROM answers WHERE idCampaign = ${campaign} AND question${effective} IS NOT NULL) AS effectives
+     FROM
+         campaigns
+      WHERE idCampaign = ${campaign}`;
          const conn =   await blasterDB.getConnection();
          const result = await conn.query(query);
-
+         
          conn.end();
-         return result;
+         return result[0];
       } catch (error) {
-         await utils.logger('error', 'campaignsModel', 'addCampaign', error);
+         await utils.logger('error', 'campaignsModel', 'getCampaign', error);
          throw error;
       }
    }
@@ -59,6 +83,29 @@ class CampaignModel {
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'updateCampaign', error);
          throw error;
+      }
+   }
+
+   getEfectiveByCampaign = async () => {
+      let conn = null;
+      
+      try {
+         const query = `SELECT idCampaign, effective FROM campaigns ORDER BY idCampaign DESC LIMIT 5`;
+         
+         conn = await blasterDB.getConnection();
+
+         const result = await conn.query(query);
+         
+         conn.end();
+         
+         return result;
+
+      } catch (error) {
+         await utils.logger('error', 'campaignsModel', 'getEfectiveByCampaign', error);
+         throw error;
+      } finally {
+         if(conn)
+            conn.end();   
       }
    }
 }
