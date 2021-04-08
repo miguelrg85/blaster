@@ -80,6 +80,21 @@ class CampaignController {
          res.status(500).send(error);
       }
    }
+
+   controlCampaign = async (req, res) => {
+      try {
+         const { idCampaign, control } = req.body;
+         let result = await campaignsModel.controlCampaign(idCampaign, control);
+
+         if( result.affectedRows > 0 ) {
+            res.send({success: true, message: 'Campaña actualizada correctamente', data : []});
+         } else {
+            res.status(500).send({success: false, message: 'No se puedo actualizar la campaña', data : []})
+         }
+      } catch (error) {
+         res.status(500).send(error);
+      }
+   }
 }
 
 export default new CampaignController();

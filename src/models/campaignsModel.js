@@ -108,6 +108,25 @@ class CampaignModel {
             conn.end();   
       }
    }
+
+   controlCampaign = async (idCampaign, status) => {
+      try {
+
+         const query = `
+            UPDATE campaigns SET 
+            status = ?
+            WHERE idCampaign = ${idCampaign}`;
+         const conn = await blasterDB.getConnection();
+         const result = await conn.query(query, [status, idCampaign]);
+         
+         conn.end();
+         return result;
+      } catch (error) {
+         await utils.logger('error', 'campaignsModel', 'updateCampaign', error);
+         throw error;
+      }
+   }
+
 }
 
 export default new CampaignModel();
