@@ -10,7 +10,7 @@
            "error_file": "./logs/err.log",
            "out_file": "./logs/out.log",
            "pid_file": "./logs/blaster-core.pid",
-           "log_date_format" : "YYYY-MM-DD HH:mm Z",
+           "log_date_format" : "YYYY-MM-DD HH:mm:ss",
            "autorestart": true,
            "env": {
                "NODE_ENV": "production"

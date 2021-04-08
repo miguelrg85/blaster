@@ -11,6 +11,8 @@ class CampaignController {
          let contacts;
          let nameCampaign = req.body.city;
          let idCampaign = await campaignsModel.addCampaign(req.body);
+         
+         summary.name = req.body.name;
 
          if( nameCampaign !== 'nacional' ) {
             nameCampaign = nameCampaign.substring(4);

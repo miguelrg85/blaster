@@ -90,7 +90,7 @@ class CampaignModel {
       let conn = null;
       
       try {
-         const query = `SELECT idCampaign, effective FROM campaigns ORDER BY idCampaign DESC LIMIT 5`;
+         const query = `SELECT idCampaign, effective FROM campaigns ORDER BY idCampaign DESC`;
          
          conn = await blasterDB.getConnection();
 
