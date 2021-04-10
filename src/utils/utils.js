@@ -61,6 +61,9 @@ class UtilsClass {
 
    comparePassword = async (textPassword, hash) => {
       try {
+         console.log(textPassword);
+         console.log(hash);
+         console.log(bcrypt.compareSync(textPassword, hash));
          return bcrypt.compareSync(textPassword, hash);
       } catch (error) {
          this.logger('error', 'utils', 'comparePassword', error)

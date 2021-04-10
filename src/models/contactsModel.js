@@ -4,12 +4,14 @@ import utils         from '../utils/utils';
 
 class ContactsModel {
    generateDatabase = async (campaign, data) => {
+      let conn = null;
+
       try {
          await utils.logger('info', 'contactsModel', 'generateDatabase', 'Agegando contactos a la campaña');
          let result;
          
          if(data.city !== 'nacional') {
-            const conn = await telefoniaDB.getConnection();
+            conn = await telefoniaDB.getConnection();
             do {
                let query = await this.generateQuery(campaign, data);
                await conn.query('START TRANSACTION');
@@ -34,13 +36,19 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'generateDatabase', error)
          throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
    generateNationalDatabase = async (campaign, data) => {
+      let conn = null;
+
       try {
          let result;
-         const conn = await telefoniaDB.getConnection();
+         conn = await telefoniaDB.getConnection();
          const tables = await this.getStatesTables();
          for await (const table of tables) {
             data.city = table;
@@ -72,15 +80,21 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'generateNationalDatabase', error)
          throw `Error al generar los contactos para la base de datos nacional`;
+      } finally {
+         if ( conn ) {
+            conn.end()
+         }
       }
    }
 
    populateAnswers = async (idCampaign) => {
+      let conn = null;
+
       try {
          await utils.logger('info', 'contactsModel', 'populateAnswers', 'Llenando la tabla answers con los uuid de la tabla contacts');
          
          const query = `INSERT INTO answers (idCampaign, uuid) SELECT idCampaign, uuid FROM contacts WHERE idCampaign = ${idCampaign} AND dialed IS NULL`;
-         const conn     = await blasterDB.getConnection();
+         conn     = await blasterDB.getConnection();
          const result   = await conn.query(query);
          conn.end();
          
@@ -95,6 +109,10 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'answers', error)
          throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
@@ -275,11 +293,13 @@ class ContactsModel {
    }
 
    updateCallStatus = async (question, answer, uuid, number) => {
+      let conn = null;
+
       try {
          await utils.logger('info', 'contactsModel', 'updateCallStatus', 'Seteando resultados de la llamada');
          console.log(question, ' ', answer, ' ', uuid, ' ',number);
          const query = `UPDATE answers SET question${question} = '${answer}' WHERE uuid = '${uuid}' `;
-         const conn = await blasterDB.getConnection();
+         conn = await blasterDB.getConnection();
          const result = await conn.query(query);
          conn.end();
          
@@ -294,15 +314,21 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'updateCallStatus', error)
          throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
    getNewContacts = async (campaign, data) => {
+      let conn = null; 
+
       try {
          await utils.logger('info', 'contactsModel', 'getNewContacts', `Agregar nuevos registros para la campaña ${campaign}`);
          let result;
          let counter = 1;
-         const conn = await telefoniaDB.getConnection();
+         conn = await telefoniaDB.getConnection();
          
          // Si es nacional entra en el siguiente bloque y hace una insercicón por cada estado
          if( data.city == 'nacional' ) {
@@ -360,14 +386,21 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'appendContacts', error)
          throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
    appendContacts = async (idCampaign, contacts) => {
+      let conn = null;
+
       try {
          await utils.logger('info', 'contactsModel', 'appendContacts', `Insertar nuevos registros para la campaña ${idCampaign}`);
          
-         const conn     = await blasterDB.getConnection();
+         conn = await blasterDB.getConnection();
+
          for(let i in contacts) {
    
             let query = `INSERT INTO blaster.contacts ( idCampaign, idUser, uuid, status, number, digitExit, town, city, type)
@@ -386,16 +419,23 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'appendContacts', error)
          throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
    appendAnswers = async (idCampaign) => {
+      let conn = null;
+
       try {
          await utils.logger('info', 'contactsModel', 'appendAnswers', `Obteniendo nuevas respuestas para la campaña ${idCampaign}`);
          
          const query = `INSERT INTO answers (idCampaign, uuid) SELECT idCampaign, uuid FROM contacts WHERE idCampaign = ${idCampaign} AND dialed IS NULL`;
-         const conn     = await blasterDB.getConnection();
-         const result   = await conn.query(query);
+
+         conn = await blasterDB.getConnection();
+         const result = await conn.query(query);
          conn.end();
          
          if(result.insertId > 0) {
@@ -408,6 +448,10 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'appendAnswers', error)
          throw `Error al actualizar el registro ${uuid} ::: ${number} ::: ${question} ${error}`;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
@@ -454,6 +498,8 @@ class ContactsModel {
    }
 
    copyNationalToContacts = async (campaign, count) => {
+      let conn = null;
+
       try {
          const query = `
             INSERT INTO contacts (idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, uniqueid, filename, comodin, town, city, type, dialed) 
@@ -462,7 +508,7 @@ class ContactsModel {
             WHERE idCampaign = ${campaign}
             ORDER BY RAND()`;
 
-         const conn =   await blasterDB.getConnection();
+         conn =   await blasterDB.getConnection();
          const result = await conn.query(query);
 
          if( result.affectedRows == (count * 2) ) 
@@ -476,7 +522,11 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'copyNationalToContacts', error)
          throw `Error al insertar los registros en la base de contactos`;
-      } 
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
+      }
    }
 }
 

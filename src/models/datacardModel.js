@@ -7,12 +7,14 @@ class DatacardModel {
    }
 
    getTowns = async (state) => {
+      let conn = null;
+
       try {
          const query = `
             SELECT cdelmpio AS town FROM ${state} GROUP BY cdelmpio
          `;
          
-         const conn =   await db.getConnection();
+         conn = await db.getConnection();
          const result = await conn.query(query);
          conn.end();
 
@@ -20,20 +22,30 @@ class DatacardModel {
       } catch (error) {
          utils.logger('error', 'datacardModels', 'getTowns', error);
          throw `No se pueden obtener los municipios`;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    };
 
    getDatacard = async (filters) => {
+      let conn = null;
+
       try {
          const query = await this.createQuery(filters);
          
-         const conn = await db.getConnection();
+         conn = await db.getConnection();
          const result = await conn.query(query);
          conn.end();
          return result;
       } catch (error) {
          utils.logger('error', 'datacardModels', 'getDatacard', error);
          throw `Error al obtener la datacard ${state}`;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 

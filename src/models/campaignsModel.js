@@ -5,6 +5,8 @@ class CampaignModel {
    constructor() {}
 
    addCampaign = async (data) => {
+      let conn = null;
+
       try {
          await utils.logger('info', 'campaignsController', 'createCampaign', 'Agregando campaña');
          console.log(data);
@@ -12,7 +14,7 @@ class CampaignModel {
          ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
          '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
          
-         let conn = await blasterDB.getConnection();
+         conn = await blasterDB.getConnection();
          let result = await conn.query(query);
          
          conn.end();
@@ -28,10 +30,16 @@ class CampaignModel {
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'addCampaign', error);
          throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
    getCampaigns = async (user, campaign, effective) => {
+      let conn = null;
+
       try {
          const query = `SELECT 
          idCampaign,
@@ -58,7 +66,7 @@ class CampaignModel {
      FROM
          campaigns
       WHERE idCampaign = ${campaign}`;
-         const conn =   await blasterDB.getConnection();
+         conn =   await blasterDB.getConnection();
          const result = await conn.query(query);
          
          conn.end();
@@ -66,16 +74,22 @@ class CampaignModel {
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'getCampaign', error);
          throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
    updateCampaign = async (data) => {
+      let conn = null;
+
       try {
          const query = `
             UPDATE campaigns SET 
             name = ?, city = ?, status = ?, tps = ?, sweeps = ?, ringTime = ?, callDuration = ?, anum = ?, startDate = ?,  endDate = ?, blacklistId = ?, updatedByUser = ?, typecContact = ?, dateUpdated = NOW()
             WHERE idCampaign = ${data.idCampaign}`;
-         const conn = await blasterDB.getConnection();
+         conn = await blasterDB.getConnection();
          const result = await conn.query(query, [data.name, data.city,data.status, data.tps, data.sweeps, data.ringTime, data.callDuration, data.anum, data.startDate, data.endDate, data.blacklistId, data.typeContact, data.userUpdate]);
          
          conn.end();
@@ -83,6 +97,10 @@ class CampaignModel {
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'updateCampaign', error);
          throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
@@ -110,13 +128,15 @@ class CampaignModel {
    }
 
    controlCampaign = async (idCampaign, status) => {
+      let conn = null;
+
       try {
 
          const query = `
             UPDATE campaigns SET 
             status = ?
             WHERE idCampaign = ${idCampaign}`;
-         const conn = await blasterDB.getConnection();
+         conn = await blasterDB.getConnection();
          const result = await conn.query(query, [status, idCampaign]);
          
          conn.end();
@@ -124,6 +144,10 @@ class CampaignModel {
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'updateCampaign', error);
          throw error;
+      } finally {
+         if ( conn ) {
+             conn.end();
+         }
       }
    }
 

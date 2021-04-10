@@ -5,14 +5,16 @@ class LoginModel {
    constructor() {}
 
    login = async (username, password) => {
+      let conn = null;
       try {
          const query = `SELECT idUser, rol, username, password, name, lastname, email FROM users WHERE status = 1 AND username = '${username}'`;
-
-         const conn = await db.getConnection();
+         
+         conn = await db.getConnection();
          const user = await conn.query(query);
          conn.end();
-         const validPassword = await utils.comparePassword(password, user[0].password);
 
+         const validPassword = await utils.comparePassword(password, user[0].password);
+         
          if( validPassword )
             return {
                username: user[0].username, 
@@ -27,6 +29,9 @@ class LoginModel {
       } catch (error) {
          await utils.logger('error', 'loginModel', 'login', error);
          throw 'Error: no se puede hacer login';
+      } finally {
+         if( conn )
+            conn.end();
       }
    }
 }
