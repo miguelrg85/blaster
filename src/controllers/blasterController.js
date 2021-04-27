@@ -35,6 +35,16 @@ class BlasterController {
          res.status(500).send(`No se puede obtener las blacklists`)
       }
    }
+
+   getTowns = async (req, res) => {
+      try {
+         const towns = await blasterModel.getTowns(req.params.city);
+         if( towns.length > 1 )            
+         res.send(towns)
+      } catch (error) {
+         res.status(500).send(`No se puede obtener las municipios ${error}`)
+      }
+   }
 }
 
 export default new BlasterController();
