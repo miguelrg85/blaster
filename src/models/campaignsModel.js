@@ -10,8 +10,8 @@ class CampaignModel {
       try {
          await utils.logger('info', 'campaignsController', 'createCampaign', 'Agregando campaña');
          console.log(data);
-         const query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
-         ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
+         const query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, town, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
+         ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}', '${data.towns}',
          '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
          
          conn = await blasterDB.getConnection();
@@ -49,6 +49,7 @@ class CampaignModel {
          typeDB,
          typeContact,
          city,
+         town,
          status,
          cps,
          sweeps,
