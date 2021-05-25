@@ -14,12 +14,13 @@ class CampaignController {
          
          summary.name = req.body.name;
 
-         if( nameCampaign !== 'nacional' ) {
+         if( nameCampaign !== 'nacional' && nameCampaign !== 'circunscripcion') {
             nameCampaign = nameCampaign.substring(4);
             summary.city = nameCampaign.charAt(0).toUpperCase() + nameCampaign.slice(1);
          }
 
-         if( idCampaign > 0 ) {
+
+         if( idCampaign > 0 && nameCampaign ) {
             summary.idCampaign = idCampaign;
             utils.logger('info', 'campaignsController', 'createCampaign', `Camapaña ${idCampaign} agregada correctmente`);
             contacts = await contactsModel.generateDatabase(idCampaign, req.body); 

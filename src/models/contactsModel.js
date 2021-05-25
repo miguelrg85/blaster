@@ -10,7 +10,7 @@ class ContactsModel {
          await utils.logger('info', 'contactsModel', 'generateDatabase', 'Agegando contactos a la campaña');
          let result;
          
-         if(data.city !== 'nacional') {
+         if(data.city !== 'nacional' && data.city !== 'circunscripcion') {
             conn = await telefoniaDB.getConnection();
             do {
                let query = await this.generateQuery(campaign, data);
@@ -28,9 +28,12 @@ class ContactsModel {
                   await conn.query('ROLLBACK');
                }
             } while (result.affectedRows != data.count);
-         } else {
+         } else if (data.city == 'nacional') {
             const nationalDatabase = await this.generateNationalDatabase(campaign, data);
             return nationalDatabase;
+         } else {
+            const circunscripcionDatabase = await this.circunscripcionDatabse(campaign, data);
+            return circunscripcionDatabase;
          }
 
       } catch (error) {
@@ -87,6 +90,52 @@ class ContactsModel {
       }
    }
 
+   circunscripcionDatabse = async (campaign, data) => {
+      let conn = null;
+      
+      try {
+         let result;
+         conn = await telefoniaDB.getConnection();
+         const tables = await this.getCircunscripcionTables(data.towns);
+         console.log('tables');
+         console.log(tables);
+         for await (const table of tables) {
+            data.city = table;
+            do {
+               utils.logger('info', 'contactsModel', 'generateDatabase (Nacional)', `Insertando contactos de la tabla ${data.city}`);
+               let query = await this.generateQueryNational(campaign, data);
+               await conn.query('START TRANSACTION');
+               result = await conn.query(query);
+   
+               if(result.affectedRows == data.count) {
+                  await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
+                  await conn.query('COMMIT');
+               } else {
+                  await utils.logger('error', 'contactsModel', 'generateDatabase', `Error: diferencia de registros \nINSERTADOS: ${result.affectedRows}\nREQUERIDOS: ${data.count}`);
+                  await conn.query('ROLLBACK');
+               }
+               
+            } while (result.affectedRows != data.count);
+         }
+
+         await utils.logger('info', 'contactsModel', 'generateNationalDatabase', `Inicia copiado de la tabla nacional a la tabla de contactos`);
+         const copyContacts = await this.copyNationalToContacts(campaign, data.count);
+         conn.end()
+
+         if( copyContacts )
+            return true;
+         else
+            return false;
+      } catch (error) {
+         await utils.logger('error', 'contactsModel', 'circunscripcionDatabase', error)
+         throw `Error al generar los contactos para la base de datos por circunscripcion`;
+      } finally {
+         if ( conn ) {
+            conn.end()
+         }
+      }
+   }
+
    populateAnswers = async (idCampaign) => {
       let conn = null;
 
@@ -118,7 +167,9 @@ class ContactsModel {
 
    generateQuery = async (campaign, data, addContacts) => {
       try {
+
          let { idUser, towns, city, typeContact, count } = data;
+
          console.log(`Generando query para la tabla ${city}`);
 
          if( addContacts ) {
@@ -333,7 +384,35 @@ class ContactsModel {
          // Si es nacional entra en el siguiente bloque y hace una insercicón por cada estado
          if( data.city == 'nacional' ) {
             const tables = await this.getStatesTables();
-            for await (table of tables) {
+            for await (const table of tables) {
+               data.city = table;
+               do {
+                  await utils.logger('info', 'contactsModel', 'getNewContacts --> Nacional', `Genrando nuevos contactos para ${data.city}`)
+                  let query = await this.generateQuery(campaign, data, true);
+                  await utils.logger('info', 'contactsModel', 'getNewContacts', `Buscando nuevos registros`);
+                  await conn.query('START TRANSACTION');
+                  result = await conn.query(query);
+                  delete result.meta;
+                  
+                  if(result.length == data.count) {
+                     await utils.logger('success', 'contactsModel', 'getNewContacts', `Registros obtenidos correctamente`);
+                     await conn.query('COMMIT');
+                     conn.end();
+      
+                     return result;
+                  } else {
+                     await utils.logger('warning', 'contactsModel', 'getNewContacts', `Intento No. ${counter} \nError: diferencia de registros \nOBTENIDOS: ${result.length}\nREQUERIDOS: ${data.count}`);
+                     await conn.query('ROLLBACK');
+                  }
+                  if( counter == 10 )
+                     return false;
+                  counter++;
+               } while (result.affectedRows != data.count);
+            }
+         } else if( data.city == 'circunscripcion' ) {
+            const tables = await this.getCircunscripcionTables(data.towns);
+            
+            for await (const table of tables) {
                data.city = table;
                do {
                   await utils.logger('info', 'contactsModel', 'getNewContacts --> Nacional', `Genrando nuevos contactos para ${data.city}`)
@@ -384,7 +463,7 @@ class ContactsModel {
          }
          
       } catch (error) {
-         await utils.logger('error', 'contactsModel', 'appendContacts', error)
+         await utils.logger('error', 'contactsModel', 'getNewContacts', error)
          throw error;
       } finally {
          if ( conn ) {
@@ -494,6 +573,30 @@ class ContactsModel {
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'getStatesTables', error)
          throw `Error al retornar las tablas de cada estado`;
+      }
+   }
+
+   getCircunscripcionTables = async circunscripcion => {
+      try {
+         switch (circunscripcion) {
+            case 'Circunscripcion1':
+               return new Array("tbl_california", "tbl_california_sur", "tbl_chihuahua", "tbl_durango", "tbl_jalisco", "tbl_nayarit", "tbl_sinaloa", "tbl_sonora");
+               break;
+            case 'Circunscripcion2':
+               return new Array("tbl_aguascalientes", "tbl_san_luis_potosi", "tbl_coahuila", "tbl_guanajuato", "tbl_nuevo_leon", "tbl_queretaro", "tbl_zacatecas", "tbl_tamaulipas");
+               break;
+            case 'Circunscripcion3':
+               return new Array("tbl_campeche", "tbl_chiapas", "tbl_yucatan", "tbl_veracruz", "tbl_tabasco", "tbl_quintana_roo", "tbl_oaxaca");
+               break;
+            case 'Circunscripcion4':
+               return new Array("tbl_ciudad_de_mexico", "tbl_guerrero", "tbl_morelos", "tbl_puebla", "tbl_tlaxcala");
+               break;
+            case 'Circunscripcion5':
+               return new Array("tbl_colima", "tbl_edo_mex", "tbl_michoacan", "tbl_hidalgo");
+               break;
+         }
+      } catch (error) {
+         
       }
    }
 

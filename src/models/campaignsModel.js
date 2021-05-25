@@ -8,19 +8,9 @@ class CampaignModel {
       let conn = null;
 
       try {
-         await utils.logger('info', 'campaignsController', 'createCampaign', 'Agregando campaña');
+         await utils.logger('info', 'campaignsModel', 'addCampaign', 'Agregando campaña');
          console.log(data);
-         let query = '';
-         if(data.towns && data.towns.length > 0 ) {
-            query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, town, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
-            ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}', '${data.towns}',
-            '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
-
-         } else {
-            query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
-            ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
-            '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
-         }
+         let query = await this.insertCampaignQuery(data);
          
          conn = await blasterDB.getConnection();
          let result = await conn.query(query);
@@ -160,6 +150,36 @@ class CampaignModel {
       }
    }
 
+   insertCampaignQuery = async data => {
+      try {
+         let query = '';
+         
+         if( data.towns && data.towns.length > 0 && data.blacklistId != '' ) {
+            query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, town, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
+            ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}', '${data.towns}',
+            '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
+
+         } else if( data.blacklistId != '' ) {
+            query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
+            ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
+            '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
+
+         } else if ( data.towns && data.towns.length > 0 && data.blacklistId == '' ) {
+            query = `INSERT INTO campaigns (name, idUser, startDate, endDate, typeDB, typeContact, city, town, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
+            ('${data.name}', ${data.idUser}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}', '${data.towns}',
+            '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
+
+         } else if ( data.towns && data.towns.length > 0 && data.blacklistId == '' ) {
+            query = `INSERT INTO campaigns (name, idUser, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
+            ('${data.name}', ${data.idUser}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
+            '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
+         }
+         return query;
+      } catch (error) {
+         await utils.logger('error', 'campaignsModel', 'insertCampaignQuery', error);
+         throw error;
+      }
+   }
 }
 
 export default new CampaignModel();
