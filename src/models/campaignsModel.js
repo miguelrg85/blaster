@@ -107,7 +107,7 @@ class CampaignModel {
       let conn = null;
       
       try {
-         const query = `SELECT idCampaign, effective FROM campaigns ORDER BY idCampaign DESC`;
+         const query = `SELECT idCampaign, effective FROM campaigns WHERE dateCreated > DATE_SUB(DATE(NOW()), INTERVAL 11 DAY) ORDER BY idCampaign DESC`;
          
          conn = await blasterDB.getConnection();
 
