@@ -16,7 +16,7 @@ class ContactsModel {
                let query = await this.generateQuery(campaign, data);
                await conn.query('START TRANSACTION');
                result = await conn.query(query);
-
+               console.log(query)
                if(result.affectedRows == data.count) {
                   await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
                   await conn.query('COMMIT');
@@ -106,7 +106,6 @@ class ContactsModel {
                let query = await this.generateQueryNational(campaign, data);
                await conn.query('START TRANSACTION');
                result = await conn.query(query);
-   
                if(result.affectedRows == data.count) {
                   await utils.logger('success', 'contactsModel', 'generateDatabase', `Contactos agregados correctamente`);
                   await conn.query('COMMIT');
@@ -167,13 +166,16 @@ class ContactsModel {
 
    generateQuery = async (campaign, data, addContacts) => {
       try {
-
          let { idUser, towns, city, typeContact, count } = data;
 
          console.log(`Generando query para la tabla ${city}`);
 
          if( addContacts ) {
+
             if(towns && towns.length > 0 ) {
+		towns = towns.split(',');
+		utils.logger('info', 'contactsModel', 'generateQuery', `TOWNS: ${towns}`)
+
                towns = towns.map( item => '"' + item + '"' );
                return `
                SELECT
@@ -187,9 +189,9 @@ class ContactsModel {
                   CASE WHEN centidad IS NULL THEN " " ELSE centidad END AS city,
                   ctipo_direccion AS type
                FROM telefonica_bb.${city} AS t
-               JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM telefonica_bb.${city})) AS id) AS x
+               -- JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM telefonica_bb.${city})) AS id) AS x
                WHERE 1=1
-                  AND t.nid_registro >= x.id
+                  -- AND t.nid_registro >= x.id
                   AND ctipo_direccion = ${typeContact}
                   AND cdelmpio IN (${towns})
                   AND ctelefono NOT IN (SELECT number FROM blaster.contacts WHERE idCampaign = ${campaign})
@@ -208,9 +210,10 @@ class ContactsModel {
                   CASE WHEN centidad IS NULL THEN " " ELSE centidad END AS city,
                   ctipo_direccion AS type
                FROM telefonica_bb.${city} AS t
-               JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM telefonica_bb.${city})) AS id) AS x
+               -- JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM telefonica_bb.${city})) AS id) AS x
                WHERE 1=1
-                  AND t.nid_registro >= x.id
+                  -- AND t.nid_registro >= x.id
+		  AND ndistrito_federal = 2
                   AND ctipo_direccion = ${typeContact}
                   AND ctelefono NOT IN (SELECT number FROM blaster.contacts WHERE idCampaign = ${campaign})
                ORDER BY RAND()
@@ -244,7 +247,7 @@ class ContactsModel {
             FROM telefonica_bb.${city} AS t
             JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM ${city})) AS id) AS x
             WHERE 1=1
-               AND t.nid_registro >= x.id
+               -- AND t.nid_registro >= x.id
                AND ctipo_direccion = ${typeContact}
                AND cdelmpio IN (${towns})
             ORDER BY RAND()
@@ -273,7 +276,8 @@ class ContactsModel {
             FROM telefonica_bb.${city} AS t
             JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM ${city})) AS id) AS x
             WHERE 1=1
-               AND t.nid_registro >= x.id
+               -- AND t.nid_registro >= x.id
+               AND ndistrito_federal = 10
                AND ctipo_direccion = ${typeContact}
             ORDER BY RAND()
             LIMIT ${count}`;
@@ -441,6 +445,7 @@ class ContactsModel {
             // Si el blaster es solo por un estado entonces solo hace un recorrido
             do {
                let query = await this.generateQuery(campaign, data, true);
+	       console.log(query);
                await utils.logger('info', 'contactsModel', 'getNewContacts', `Buscando nuevos registros`);
                await conn.query('START TRANSACTION');
                result = await conn.query(query);

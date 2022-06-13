@@ -3,13 +3,13 @@
        {
            "name": "blaster-core",
            "id": "blaster-core",
-           "script": "./dist/app.js",
+           "script": "/root/services/blaster/dist/app.js",
            "args": "",
            "exec_mode":"fork",
            "instances" : "1",
-           "error_file": "./logs/err.log",
-           "out_file": "./logs/out.log",
-           "pid_file": "./logs/blaster-core.pid",
+           "error_file": "/root/services/blaster/logs/err.log",
+           "out_file": "/root/services/blaster/logs/out.log",
+           "pid_file": "/root/services/blaster/logs/blaster-core.pid",
            "log_date_format" : "YYYY-MM-DD HH:mm:ss",
            "autorestart": true,
            "env": {
