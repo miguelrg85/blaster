@@ -60,10 +60,12 @@ class ContactsController {
 
    queryContact = async ( req, res ) => {
       try {
-         const number = req.query.number;
+         const numbers = req.query.numbers;
 
-         const result = await contactsModel.queryContactsInPNN(number);
-         res.send(result);
+         let numbersArray = numbers.split(',');
+
+         const results = await contactsModel.queryContactsInPNN(numbersArray);
+         res.send(results);
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'queryContacts', error);
          throw error;
