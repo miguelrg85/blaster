@@ -57,6 +57,20 @@ class ContactsController {
          res.status(500).send(error);
       }
    }
+
+   queryContact = async ( req, res ) => {
+      try {
+         const numbers = req.query.numbers;
+
+         let numbersArray = numbers.split(',');
+
+         const results = await contactsModel.queryContactsInPNN(numbersArray);
+         res.send(results);
+      } catch (error) {
+         await utils.logger('error', 'campaignsModel', 'queryContacts', error);
+         throw error;
+      }
+   }
 };
 
 export default new ContactsController();

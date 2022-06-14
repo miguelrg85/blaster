@@ -636,6 +636,46 @@ class ContactsModel {
          }
       }
    }
+
+   queryContactsInPNN = async numbers => {
+      let conn = null;
+      try {
+         let results = [];
+         
+         conn = await blasterDB.getConnection();
+
+         for(let number of numbers) {
+            let nir   = 0;
+            let serie = 0;
+            let rest  = 0;
+   
+            if( number.startsWith(55) || number.startsWith(56) || number.startsWith(33) || number.startsWith(81) ) {
+               console.log('Mexico')
+               nir   = number.substring(0,2);
+               serie = number.substring(2,6);
+               rest = number.substring(6);
+            } else {
+               nir   = number.substring(0,3);
+               serie = number.substring(3,6);
+               rest = number.substring(6);
+            }
+   
+            const query = `
+            SELECT ${number} numero, estado, municipio, poblacion, region, tipo_red tipo, razon_social rfc
+            FROM pnn
+            WHERE nir = ${nir} AND serie = ${serie} AND ${rest} BETWEEN numeracion_inicial AND numeracion_final`;
+   
+            const result = await conn.query(query);
+
+            if( result.length > 0 )
+               results.push(result[0]);
+         }
+
+         return results;
+      } catch (error) {
+         throw error;
+      }
+   }
 }
 
 export default new ContactsModel();
