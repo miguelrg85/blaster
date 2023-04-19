@@ -8,13 +8,13 @@ class LoginModel {
       let conn = null;
       try {
          const query = `SELECT idUser, rol, username, password, name, lastname, email FROM users WHERE status = 1 AND username = '${username}'`;
-         
+         console.log(query)
          conn = await db.getConnection();
          const user = await conn.query(query);
          conn.end();
 
          const validPassword = await utils.comparePassword(password, user[0].password);
-         
+         console.log('VALID PASSWORD: ',validPassword) 
          if( validPassword )
             return {
                username: user[0].username, 
