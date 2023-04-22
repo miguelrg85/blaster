@@ -213,7 +213,6 @@ class ContactsModel {
                -- JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM telefonica_bb.${city})) AS id) AS x
                WHERE 1=1
                   -- AND t.nid_registro >= x.id
-		  AND ndistrito_federal = 2
                   AND ctipo_direccion = ${typeContact}
                   AND ctelefono NOT IN (SELECT number FROM blaster.contacts WHERE idCampaign = ${campaign})
                ORDER BY RAND()
@@ -277,7 +276,6 @@ class ContactsModel {
             JOIN (SELECT ROUND(RAND() * (SELECT MAX(nid_registro) FROM ${city})) AS id) AS x
             WHERE 1=1
                -- AND t.nid_registro >= x.id
-               AND ndistrito_federal = 10
                AND ctipo_direccion = ${typeContact}
             ORDER BY RAND()
             LIMIT ${count}`;
