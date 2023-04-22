@@ -1,6 +1,7 @@
 import blasterModel  from '../models/blasterModel';
 import moment from 'moment-timezone'
 import path from 'path';
+import utils from '../utils/utils';
 
 import * as XLSX from 'xlsx';
 
@@ -51,6 +52,9 @@ class BlasterController {
 
    getReport = async (req, res) => {
       try {
+         const validate = await utils.validateDirectoryExists(  path.join(__dirname, '../reports'))
+         console.log(validate)
+         
          const date = moment().format('YYYYMMDD_HHmmss');
          const { idCampaign, effective, name } = req.query;
 
@@ -68,7 +72,7 @@ class BlasterController {
 
       } catch (error) {
          console.log(error)
-         res.status(500).send(error)
+         res.status(500).send(error.code)
       }
    }
 
