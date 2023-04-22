@@ -23,7 +23,7 @@ class AuthMiddleware {
          let token = req.headers.authorization.replace(/['"]+/g, '');
          
          let payload = jwt.verify(token.split(' ')[1], process.env.KEY);
-         
+         console.log(payload)
          if (payload.exp <= moment().unix()) {
             await utils.logger('error', 'authMiddleware', 'ensureAuth', 'El token ha expirado');
             res.status(401).send({ success: false, message: 'El token ha expirado', data: [] });

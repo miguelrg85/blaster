@@ -40,35 +40,17 @@ class CampaignModel {
 
       try {
          const query = `SELECT 
-         idCampaign,
-         name,
-         startDate,
-         endDate,
-         typeDB,
-         typeContact,
-         city,
-         town,
-         status,
-         cps,
-         sweeps,
-         ringTime,
-         callDuration,
-         asteriskContext,
-         count,
-         anum,
-         goal,
-         effective,
-         dateCreated,
-         dateUpdated,
-         updatedByUser,
-         (SELECT COUNT(question${effective}) AS count FROM answers WHERE idCampaign = ${campaign} AND question${effective} IS NOT NULL) AS effectives
+         idCampaign, name, startDate, endDate, typeDB, typeContact, city,
+         town, status, cps, sweeps, ringTime, callDuration, asteriskContext, count,
+         anum, goal, effective, dateCreated, dateUpdated, updatedByUser,
+         (SELECT COUNT(question${effective}) AS count FROM answers WHERE idCampaign = ${campaign} AND question${effective} IS NOT NULL) AS effectives,
+         (SELECT count(*) FROM contacts WHERE idCampaign = ${campaign} AND dialed IS NULL) AS availableDB
      FROM
          campaigns
       WHERE idCampaign = ${campaign}`;
          conn =   await blasterDB.getConnection();
          const result = await conn.query(query);
          
-         conn.end();
          return result[0];
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'getCampaign', error);
@@ -107,7 +89,11 @@ class CampaignModel {
       let conn = null;
       
       try {
-         const query = `SELECT idCampaign, effective FROM campaigns WHERE dateCreated > DATE_SUB(DATE(NOW()), INTERVAL 11 DAY) ORDER BY idCampaign DESC`;
+         const query = `
+         SELECT idCampaign, effective 
+         FROM campaigns 
+         WHERE dateCreated > DATE_SUB(DATE(NOW()), INTERVAL 11 DAY) 
+         ORDER BY idCampaign DESC`;
          
          conn = await blasterDB.getConnection();
 

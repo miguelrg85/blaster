@@ -49,8 +49,8 @@ class CampaignController {
 
    getCampaigns = async (req, res) => {
       try {
-         const {user} = req.params;
-         let campaigns = new Array();
+         const { user } = req.params;
+         let campaigns = [];
          let rows = await campaignsModel.getEfectiveByCampaign();
 
          if( rows.length > 0 ) {
