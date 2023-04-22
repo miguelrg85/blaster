@@ -674,6 +674,24 @@ class ContactsModel {
          throw error;
       }
    }
+
+   recycleDB = async (idCampaign) => {
+      let conn = null;
+      try {
+         const query = `
+            UPDATE contacts SET dialed = NULL WHERE idCampaign = ${idCampaign} AND uuid IN (
+            SELECT uuid FROM answers WHERE idCampaign = ${idCampaign} AND question1 IS NULL )
+         `
+         conn = await blasterDB.getConnection();
+         let result = await conn.query(query);
+
+         console.log(result);
+         return true;
+         
+      } catch (error) {
+         
+      }
+   }
 }
 
 export default new ContactsModel();

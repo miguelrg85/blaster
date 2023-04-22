@@ -12,6 +12,7 @@ class BlasterRoutes {
       route.get('/cids/:idUser',       authMiddleware.ensureAuth, blasterController.getCids);
       route.get('/contexts/:idUser',   authMiddleware.ensureAuth, blasterController.getAsteriskContexts);
       route.get('/towns/:city',        authMiddleware.ensureAuth, blasterController.getTowns);
+      route.get('/report',             authMiddleware.ensureAuth, blasterController.getReport);
 
       return route;
    }

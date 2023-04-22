@@ -1,5 +1,4 @@
 import express             from 'express';
-
 import authMiddleware      from '../middlewares/authMiddleware';
 import contactsController  from '../controllers/contactsController';
 
@@ -10,7 +9,9 @@ class ContactsRoutes {
       route.post(`/`,         authMiddleware.ensureAuth, contactsController.populateDatabase);
       route.post(`/append`,   authMiddleware.ensureAuth, contactsController.appendContacts);
       route.post(`/answers`,  contactsController.updateCallStatus);
-      route.get(`/pnn`, authMiddleware.ensureAuth, contactsController.queryContact);
+      route.get(`/pnn`,       authMiddleware.ensureAuth, contactsController.queryContact);
+      route.patch(`/sip `,    authMiddleware.ensureAuth, contactsController.updateContact);
+      route.put(`/recycleDB`, authMiddleware.ensureAuth, contactsController.recycleDB);
 
       return route;
    }

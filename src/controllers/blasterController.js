@@ -1,5 +1,8 @@
 import blasterModel  from '../models/blasterModel';
-import utils         from '../utils/utils';
+import moment from 'moment-timezone'
+import path from 'path';
+
+import * as XLSX from 'xlsx';
 
 class BlasterController {
    constructor() {}
@@ -39,12 +42,36 @@ class BlasterController {
    getTowns = async (req, res) => {
       try {
          const towns = await blasterModel.getTowns(req.params.city);
-         if( towns.length > 1 )            
+         
          res.send(towns)
       } catch (error) {
-         res.status(500).send(`No se puede obtener las municipios ${error}`)
+         res.status(500).send(`No se puede obtener los municipios ${error}`)
       }
    }
+
+   getReport = async (req, res) => {
+      try {
+         const date = moment().format('YYYYMMDD_HHmmss');
+         const { idCampaign, effective, name } = req.query;
+
+         const result = await blasterModel.getReport(idCampaign, effective);
+
+         const report = XLSX.utils.json_to_sheet(result);
+         const workbook = XLSX.utils.book_new();
+
+         XLSX.utils.book_append_sheet(workbook, report, 'Reporte');
+         XLSX.writeFile(workbook, path.join(__dirname, `../reports/${date}-${name}.xlsx`));
+
+         res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+         res.setHeader("Content-Disposition","attachment; filename=" + "data.xlsx");
+         res.sendFile(path.join(__dirname, `../reports/${date}-${name}.xlsx`))         
+
+      } catch (error) {
+         console.log(error)
+         res.status(500).send(error)
+      }
+   }
+
 }
 
 export default new BlasterController();

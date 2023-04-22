@@ -6,12 +6,9 @@ class ContactsController {
 
    populateDatabase = async ( req, res ) => {
       try {
-         const result = await contactsModel.generateDatabase(req.body);         
-         
+         const result = await contactsModel.generateDatabase(req.body);
          res.send(result);
-
       } catch (error) {
-         
          res.status(500).send(error);
       }
    }
@@ -68,6 +65,27 @@ class ContactsController {
          res.send(results);
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'queryContacts', error);
+         throw error;
+      }
+   }
+
+   updateContact = async ( req, res ) => {
+      try {
+         console.log(req.body);
+         res.send('Recibido')
+      } catch (error) {
+         
+      }
+   }
+
+   recycleDB = async (req, res) => {
+      try {
+         
+         const updateDB = await contactsModel.recycleDB(req.query.idCampaign)
+
+         res.send({status: updateDB})
+      } catch (error) {
+         await utils.logger('error', 'campaignsModel', 'recycleDB', error);
          throw error;
       }
    }
