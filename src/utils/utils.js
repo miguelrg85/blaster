@@ -5,7 +5,7 @@ import env        from 'dotenv';
 import moment     from 'moment';
 import path       from 'path';
 import jwt        from 'jsonwebtoken';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'fs';
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
