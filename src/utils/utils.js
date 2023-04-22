@@ -5,6 +5,7 @@ import env        from 'dotenv';
 import moment     from 'moment';
 import path       from 'path';
 import jwt        from 'jsonwebtoken';
+import { existsSync, mkdirSync } from 'node:fs';
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
@@ -78,6 +79,21 @@ class UtilsClass {
       } catch (error) {
          this.logger('error', 'utils', 'decrypt', error);
          throw 'No se puede generar el token';
+      }
+   }
+
+   validateDirectoryExists = async (directory) => {
+      try {
+         console.log(directory)
+         if( !existsSync(directory) ) {
+            mkdirSync(directory);
+            return 'Directorio creado';
+         } else {
+            return 'El directorio ya existía'
+         }
+      } catch (error) {
+         this.logger('error', 'utils', 'validateDirectoryExits', error);
+         throw error;
       }
    }
 }

@@ -10,6 +10,8 @@ dist
 node_modules
 node_modules/
 
+/src/reports
+
 # IDEs and editors
 /.idea
 .project
