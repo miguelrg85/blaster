@@ -10,7 +10,7 @@ class ContactsRoutes {
       route.post(`/append`,   authMiddleware.ensureAuth, contactsController.appendContacts);
       route.post(`/answers`,  contactsController.updateCallStatus);
       route.get(`/pnn`,       authMiddleware.ensureAuth, contactsController.queryContact);
-      route.patch(`/sip `,    authMiddleware.ensureAuth, contactsController.updateContact);
+      route.patch(`/update `, authMiddleware.ensureAuth, contactsController.updateContact);
       route.put(`/recycleDB`, authMiddleware.ensureAuth, contactsController.recycleDB);
 
       return route;

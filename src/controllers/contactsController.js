@@ -82,6 +82,9 @@ class ContactsController {
       try {
          
          const updateDB = await contactsModel.recycleDB(req.query.idCampaign)
+         
+         if( updateDB )
+            await contactsModel.updateRecycleCounter(req.query.idCampaign)
 
          res.send({status: updateDB})
       } catch (error) {

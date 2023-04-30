@@ -571,7 +571,8 @@ class ContactsModel {
             'tbl_tlaxcala',
             'tbl_veracruz',
             'tbl_yucatan',
-            'tbl_zacatecas'
+            'tbl_zacatecas',
+            'tbl_comodin',
          )
       } catch (error) {
          await utils.logger('error', 'contactsModel', 'getStatesTables', error)
@@ -672,6 +673,10 @@ class ContactsModel {
          return results;
       } catch (error) {
          throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
       }
    }
 
@@ -685,11 +690,26 @@ class ContactsModel {
          conn = await blasterDB.getConnection();
          let result = await conn.query(query);
 
-         console.log(result);
-         return true;
-         
+         return result.affectedRows === 1 ? true : false
+            
       } catch (error) {
-         
+         throw error;
+      } finally {
+         if ( conn ) {
+            conn.end();
+         }
+      }
+   }
+
+   updateRecycleCounter = async ( idCampaign ) => {
+      let conn = null;
+      try {
+         conn = await blasterDB.getConnection()
+         const result = await conn.query(`UPDATE campaigns SET recycles = recycles + 1 WHERE idCampaign = ${idCampaign} LIMIT 1`)
+         console.log(result)
+         return true;
+      } catch (error) {
+         throw error;
       }
    }
 }

@@ -42,7 +42,7 @@ class CampaignModel {
          const query = `SELECT 
          idCampaign, name, startDate, endDate, typeDB, typeContact, city,
          town, status, cps, sweeps, ringTime, callDuration, asteriskContext, count,
-         anum, goal, effective, dateCreated, dateUpdated, updatedByUser,
+         anum, goal, effective, dateCreated, dateUpdated, updatedByUser, recycles,
          (SELECT COUNT(question${effective}) AS count FROM answers WHERE idCampaign = ${campaign} AND question${effective} IS NOT NULL) AS effectives,
          (SELECT count(*) FROM contacts WHERE idCampaign = ${campaign} AND dialed IS NULL) AS availableDB
      FROM
