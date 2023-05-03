@@ -69,12 +69,15 @@ class ContactsController {
       }
    }
 
-   updateContact = async ( req, res ) => {
-      try {
-         console.log(req.body);
-         res.send('Recibido')
+   updateContact = async ( req, res ) => {      
+      try {                  
+         const result = await contactsModel.updateSipStatus( req.body )
+         if( result.affectedRows === 1 )
+            res.json({status: 'CDR actualizado'})
+         else
+            res.json({status: 'No se pudo actualizar el CDR'})
       } catch (error) {
-         
+         throw error;
       }
    }
 
@@ -82,8 +85,14 @@ class ContactsController {
       try {
          
          const updateDB = await contactsModel.recycleDB(req.query.idCampaign)
+         
+         if( updateDB.affectedRows > 0 ) {
+            await contactsModel.updateRecycleCounter(req.query.idCampaign)
+            res.send({success : true, count: updateDB.affectedRows})
+         } else {
+            res.send({success : false, count: updateDB.affectedRows})
+         }
 
-         res.send({status: updateDB})
       } catch (error) {
          await utils.logger('error', 'campaignsModel', 'recycleDB', error);
          throw error;
