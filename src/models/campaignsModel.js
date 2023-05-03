@@ -44,7 +44,8 @@ class CampaignModel {
          town, status, cps, sweeps, ringTime, callDuration, asteriskContext, count,
          anum, goal, effective, dateCreated, dateUpdated, updatedByUser, recycles,
          (SELECT COUNT(question${effective}) AS count FROM answers WHERE idCampaign = ${campaign} AND question${effective} IS NOT NULL) AS effectives,
-         (SELECT count(*) FROM contacts WHERE idCampaign = ${campaign} AND dialed IS NULL) AS availableDB
+         (SELECT count(*) FROM contacts WHERE idCampaign = ${campaign} AND dialed IS NULL) AS availableDB,
+         (SELECT ROUND((((SELECT COUNT(*) FROM contacts WHERE idCampaign = ${campaign} AND disposition = 'ANSWERED') * 100) / count),2)) AS rate
      FROM
          campaigns
       WHERE idCampaign = ${campaign}`;
@@ -146,6 +147,7 @@ class CampaignModel {
             '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;
 
          } else if( data.blacklistId != '' ) {
+            console.log('Insertando con blacklistID')
             query = `INSERT INTO campaigns (name, idUser, blacklistId, startDate, endDate, typeDB, typeContact, city, status, cps, sweeps, ringTime, callDuration, asteriskContext, anum, count, effective, goal, dateCreated) VALUES
             ('${data.name}', ${data.idUser}, ${data.blacklistId}, '${data.startDate}', '${data.endDate}', '${data.typeDB}', '${data.typeContact}', '${data.city}',
             '${data.status}', ${data.cps}, ${data.sweeps}, ${data.ringTime}, ${data.callDuration}, '${data.asteriskContext}', '${data.anum}', '${data.count}', '${data.effective}', '${data.goal}', NOW())`;

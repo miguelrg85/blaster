@@ -684,13 +684,13 @@ class ContactsModel {
       let conn = null;
       try {
          const query = `
-            UPDATE contacts SET dialed = NULL WHERE idCampaign = ${idCampaign} AND uuid IN (
+            UPDATE contacts SET dialed = NULL WHERE idCampaign = ${idCampaign} AND disposition <> "ANSWERED" AND uuid IN (
             SELECT uuid FROM answers WHERE idCampaign = ${idCampaign} AND question1 IS NULL )
          `
          conn = await blasterDB.getConnection();
          let result = await conn.query(query);
-
-         return result.affectedRows === 1 ? true : false
+         
+         return result
             
       } catch (error) {
          throw error;
@@ -706,10 +706,38 @@ class ContactsModel {
       try {
          conn = await blasterDB.getConnection()
          const result = await conn.query(`UPDATE campaigns SET recycles = recycles + 1 WHERE idCampaign = ${idCampaign} LIMIT 1`)
-         console.log(result)
-         return true;
+         
+         return result;
       } catch (error) {
          throw error;
+      } finally {
+         if( conn ) conn.end()
+      }
+   }
+
+   updateSipStatus = async ( data ) => {
+      let conn = null;
+      console.log(data)
+      const { billsec, description, disposition, duration, filename, sipCause, uuid } = data
+      try {
+         const query = `
+         UPDATE contacts SET 
+            sipCause = '${sipCause}', 
+            filename = '${filename}', 
+            description = '${description}',
+            billsec = ${billsec},
+            duration = ${duration},
+            disposition = '${disposition}'
+         WHERE uuid = '${uuid}' 
+         LIMIT 1`
+         conn = await blasterDB.getConnection()
+         const result = await conn.query(query)
+         
+         return result;
+      } catch (error) {
+         throw error
+      } finally {
+         if( conn ) conn.end()
       }
    }
 }
