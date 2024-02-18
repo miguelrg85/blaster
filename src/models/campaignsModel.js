@@ -93,8 +93,7 @@ class CampaignModel {
          const query = `
          SELECT idCampaign, effective 
          FROM campaigns 
-         WHERE dateCreated > DATE_SUB(DATE(NOW()), INTERVAL 11 DAY) 
-         ORDER BY idCampaign DESC`;
+         ORDER BY startDate DESC LIMIT 15`;
          
          conn = await blasterDB.getConnection();
 

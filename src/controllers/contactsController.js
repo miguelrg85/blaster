@@ -72,6 +72,7 @@ class ContactsController {
    updateContact = async ( req, res ) => {      
       try {                  
          const result = await contactsModel.updateSipStatus( req.body )
+	      console.log('Despues del SIP', result);
          if( result.affectedRows === 1 )
             res.json({status: 'CDR actualizado'})
          else

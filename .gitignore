@@ -5,6 +5,8 @@
 /out-tsc
 /dist
 dist
+logs
+
 # dependencies
 /node_modules
 node_modules
