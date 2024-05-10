@@ -725,8 +725,8 @@ class ContactsModel {
             sipCause = '${sipCause}', 
             filename = '${filename}', 
             description = '${description}',
-            billsec = '${billsec}',
-            duration = '${duration}',
+            billsec = ${billsec !== '' ? billsec : 0 },
+            duration = ${duration !== '' ? billsec : 0 },
             disposition = '${disposition}'
          WHERE uuid = '${uuid}'
          LIMIT 1`
