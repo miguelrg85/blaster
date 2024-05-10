@@ -684,7 +684,7 @@ class ContactsModel {
       let conn = null;
       try {
          const query = `
-            UPDATE contacts SET dialed = NULL WHERE idCampaign = ${idCampaign} AND disposition <> "ANSWERED" AND uuid IN (
+            UPDATE contacts SET dialed = NULL WHERE idCampaign = ${idCampaign} AND uuid IN (
             SELECT uuid FROM answers WHERE idCampaign = ${idCampaign} AND question1 IS NULL )
          `
          conn = await blasterDB.getConnection();
@@ -725,10 +725,10 @@ class ContactsModel {
             sipCause = '${sipCause}', 
             filename = '${filename}', 
             description = '${description}',
-            billsec = ${billsec},
-            duration = ${duration},
+            billsec = '${billsec}',
+            duration = '${duration}',
             disposition = '${disposition}'
-         WHERE uuid = '${uuid}' 
+         WHERE uuid = '${uuid}'
          LIMIT 1`
          conn = await blasterDB.getConnection()
          const result = await conn.query(query)
