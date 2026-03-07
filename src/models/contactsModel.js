@@ -609,8 +609,8 @@ class ContactsModel {
 
       try {
          const query = `
-            INSERT INTO contacts (idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, uniqueid, filename, comodin, town, city, type, dialed) 
-            SELECT idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, uniqueid, filename, comodin, town, city, type, dialed 
+            INSERT INTO contacts (idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, filename, town, city, type, dialed) 
+            SELECT idCampaign, idUser, uuid, status, number, startTime, endTime, digitExit, billsec, duration, disposition, filename, town, city, type, dialed 
             FROM nacional 
             WHERE idCampaign = ${campaign}
             ORDER BY RAND()`;
